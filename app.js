@@ -29,17 +29,49 @@ const state = {
 };
 
 let engine = null;
+// A popup over the page while the engine loads, so nobody wonders why the buttons do nothing yet.
+export function showLoading() {
+  const box = document.createElement('div');
+  box.id = 'engine-loading';
+  box.setAttribute('role', 'alertdialog');
+  box.setAttribute('aria-live', 'polite');
+  box.setAttribute('aria-label', 'Loading the chess engine');
+  box.innerHTML = '<div class="card"><div class="spinner" aria-hidden="true"></div><h2>Loading the chess engine…</h2>'
+    + '<p class="el-text">The bots and move feedback need it. This takes a few seconds, and a bit longer the first time.</p>'
+    + '<button type="button" class="el-retry" hidden>Try again</button></div>';
+  document.body.appendChild(box);
+  const text = box.querySelector('.el-text');
+  const slow = setTimeout(() => { text.textContent = 'Still loading. A slow connection can take up to a minute the first time. Please wait.'; }, 12000);
+  box.querySelector('.el-retry').onclick = () => location.reload();
+  return {
+    done() { clearTimeout(slow); box.remove(); },
+    fail(msg) {
+      clearTimeout(slow);
+      box.querySelector('h2').textContent = 'The chess engine did not load';
+      box.querySelector('.spinner').hidden = true;
+      text.textContent = `${msg || 'Unknown error'}. Check your connection, then try again. You can also close this and look at games without the bot.`;
+      const retry = box.querySelector('.el-retry');
+      retry.hidden = false;
+      const close = document.createElement('button');
+      close.type = 'button'; close.textContent = 'Close'; close.onclick = () => box.remove();
+      retry.after(close);
+    },
+  };
+}
+
 function startEngine() {
   const el = $('engine-status');
+  const loading = showLoading();
   try {
     engine = new Engine();
     engine.ready.then(
-      () => { el.textContent = 'engine: Stockfish 19 lite ready'; el.className = 'pill ok'; },
-      (e) => { el.textContent = 'engine failed: ' + e.message; el.className = 'pill bad'; }
+      () => { el.textContent = 'engine: Stockfish 19 lite ready'; el.className = 'pill ok'; loading.done(); },
+      (e) => { el.textContent = 'engine failed: ' + e.message; el.className = 'pill bad'; loading.fail(e.message); }
     );
   } catch (e) {
     el.textContent = 'engine failed: ' + e.message;
     el.className = 'pill bad';
+    loading.fail(e.message);
   }
 }
 
