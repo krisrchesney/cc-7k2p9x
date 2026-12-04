@@ -139,6 +139,27 @@ export class Engine {
     const top = scored[0].s;
     let pool = scored.filter((c) => c.s >= top - h.maxLoss && (c.s > -5000 || top <= -5000));
     if (!pool.length) pool = [scored[0]];
+    // Almost always take an obvious capture that costs nothing: a piece (or pawn) it can win for free, or win more
+    // than it risks, as long as the engine does not see a trap. `grab` is how often it does (0 = never).
+    if (h.grab) {
+      const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+      const grabs = [];
+      for (const c of pool) {
+        if (c.s < top - (h.grabTol === undefined ? 150 : h.grabTol)) continue; // the engine thinks it is a mistake
+        try {
+          const g = new Chess(fen);
+          const m = g.move({ from: c.move.slice(0, 2), to: c.move.slice(2, 4), promotion: c.move[4] });
+          if (!m.captured) continue;
+          const defended = g.attackers(m.to, g.turn()).length > 0; // after the move, `g.turn()` is the opponent
+          const net = VAL[m.captured] - (defended ? VAL[m.piece] : 0);
+          if (net >= 1) grabs.push({ c, net });
+        } catch { /* skip this candidate */ }
+      }
+      if (grabs.length && Math.random() < h.grab) {
+        grabs.sort((a, b) => b.net - a.net || b.c.s - a.c.s);
+        return grabs[0].c.move;
+      }
+    }
     const w = pool.map((c) => Math.exp((c.s - top) / h.T));
     let r = Math.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i].move; }
