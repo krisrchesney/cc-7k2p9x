@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bot rating calibration</title>
+<body style="font:14px system-ui;margin:20px">
+<h3>Bot rating calibration</h3>
+<p>Plays the bot levels against each other in this tab and fits a rating scale, with the Club level fixed as the anchor.
+It uses only your computer (no network, no plan usage). Open <code>calibrate.html?games=8</code> and watch the log.</p>
+<pre id="log"></pre>
+<script type="module">
+import { Chess } from '../vendor/chess.js';
+import { Engine } from '../engine.js';
+import { LEVELS } from '../play.js';
+
+const params = new URLSearchParams(location.search);
+const GAMES = parseInt(params.get('games') || '8', 10);   // games per pairing (half as each colour)
+const ANCHOR = { id: 'club', rating: 1470 };
+const order = (params.get('levels') || 'beginner,novice,easy,casual,improver,club,strong').split(',');
+const levels = order.map((id) => LEVELS.find((l) => l.id === id));
+const URL_ENGINE = '../vendor/stockfish-19-lite-single.js';
+const log = (t) => { document.getElementById('log').textContent += t + '\n'; };
+const CAL = window.CAL = { games: [], done: false, pairs: 0, total: 0, fit: null };
+
+const OPENINGS = ['e2e4 e7e5 g1f3 b8c6', 'd2d4 d7d5 c2c4 e7e6', 'e2e4 c7c5 g1f3 d7d6', 'd2d4 g8f6 c2c4 g7g6',
+  'e2e4 e7e6 d2d4 d7d5', 'g1f3 d7d5 g2g3 g8f6', 'c2c4 e7e5 b1c3 g8f6', 'e2e4 c7c6 d2d4 d7d5'];
+const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+const material = (g) => { let s = 0; for (const row of g.board()) for (const p of row) if (p && p.type !== 'k') s += (p.color === 'w' ? 1 : -1) * VAL[p.type]; return s; };
+
+const eW = new Engine(URL_ENGINE), eB = new Engine(URL_ENGINE);
+
+async function play(white, black, openingLine) {
+  const g = new Chess();
+  for (const u of openingLine.split(' ')) g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+  let lead = 0, plies = 0;
+  while (!g.isGameOver() && plies < 220) {
+    const lvl = g.turn() === 'w' ? white : black;
+    const eng = g.turn() === 'w' ? eW : eB;
+    const mv = await eng.bot(g.fen(), lvl);
+    if (!mv) break;
+    g.move({ from: mv.slice(0, 2), to: mv.slice(2, 4), promotion: mv[4] });
+    plies++;
+    const m = material(g);
+    if (Math.abs(m) >= 9 && (lead === 0 || Math.sign(m) === Math.sign(lead))) lead += Math.sign(m);
+    else lead = Math.abs(m) >= 9 ? Math.sign(m) : 0;
+    if (Math.abs(lead) >= 8) break; // clearly decided: a queen up for 8 plies in a row
+  }
+  if (g.isCheckmate()) return g.turn() === 'w' ? 0 : 1;      // side to move is mated
+  if (g.isGameOver()) return 0.5;
+  const m = material(g);
+  return m >= 5 ? 1 : m <= -5 ? 0 : 0.5;
+}
+
+// maximum-likelihood Elo fit with the anchor held fixed
+function fit(games) {
+  const r = Object.fromEntries(levels.map((l) => [l.id, ANCHOR.rating]));
+  for (let it = 0; it < 4000; it++) {
+    for (const l of levels) {
+      if (l.id === ANCHOR.id) continue;
+      let exp = 0, act = 0;
+      for (const g of games) {
+        if (g.a !== l.id && g.b !== l.id) continue;
+        const me = g.a === l.id, opp = me ? g.b : g.a;
+        const e = 1 / (1 + Math.pow(10, (r[opp] - r[l.id]) / 400));
+        exp += e; act += me ? g.score : 1 - g.score;
+      }
+      if (exp > 0) r[l.id] += (act - exp) * 12;
+    }
+  }
+  return r;
+}
+
+const pairs = [];
+for (let i = 0; i < levels.length; i++) for (let j = i + 1; j <= Math.min(i + 2, levels.length - 1); j++) pairs.push([levels[i], levels[j]]);
+CAL.total = pairs.length * GAMES;
+log(`${pairs.length} pairings x ${GAMES} games`);
+let k = 0;
+for (const [a, b] of pairs) {
+  let sa = 0;
+  for (let n = 0; n < GAMES; n++) {
+    const line = OPENINGS[(n >> 1) % OPENINGS.length];
+    const aWhite = n % 2 === 0;
+    const res = await play(aWhite ? a : b, aWhite ? b : a, line); // 1 = white wins
+    const scoreA = aWhite ? res : 1 - res;
+    sa += scoreA;
+    CAL.games.push({ a: a.id, b: b.id, score: scoreA });
+    k++;
+  }
+  CAL.pairs++;
+  CAL.fit = fit(CAL.games);
+  log(`${a.id} vs ${b.id}: ${sa}/${GAMES}   (${k}/${CAL.total} games)`);
+}
+CAL.fit = fit(CAL.games);
+CAL.done = true;
+log('\nFitted ratings (Club anchored at ' + ANCHOR.rating + '):');
+for (const l of levels) log(`  ${l.id.padEnd(9)} ${Math.round(CAL.fit[l.id])}   (was ${l.rating})`);
+</script>
