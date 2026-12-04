@@ -493,6 +493,11 @@ async function userMove(from, to) {
     evalAfter: S.facts && S.facts.evalAfter !== null ? Math.round(S.facts.evalAfter * 10) / 10 : undefined,
     opening: S.opening ? S.opening.name : undefined,
   });
+  // "Good" covers moves a little behind the best one: say how far behind, in pawns, so it is not mistaken for "best".
+  if (S.facts && label && label.label === 'good' && S.facts.evalBefore != null && S.facts.evalAfter != null) {
+    const behind = S.facts.evalBefore - S.facts.evalAfter;
+    if (behind >= 0.3 && S.facts.bestMove) $('play-feedback').textContent = `${m.san}: Good, about ${behind.toFixed(1)} pawns behind the best (${S.facts.bestMove}).`;
+  }
   // A faster win was available (for example mate in 1) even though the move kept the win.
   if (S.facts && label && label.label === 'best' && S.facts.missed === 'checkmate') {
     $('play-feedback').textContent += ` There was a faster win: ${S.facts.bestMove}.`;
@@ -599,8 +604,20 @@ function toggleExplain() {
   const e = S.explain;
   if (!e || !e.facts) return;
   if (e.open) e.open = false;
-  else { if (!e.text) e.text = templateExplanation(e.facts); e.open = true; }
+  else { if (!e.text) e.text = templateExplanation(e.facts); e.open = true; compareBest(e); }
   renderExplain();
+}
+
+// For a "best" move, the first time Why? is opened, look at the engine's other choices so the explanation can say
+// how much better this move was. It waits until asked so it never slows the game down.
+function compareBest(e) {
+  const f = e.facts, eng = getEngine();
+  if (!f || !eng || f.label !== 'best' || f.alternatives || f.comparing) return;
+  f.comparing = true;
+  eng.analyseMulti(f.prevFen, 11, 4).then((multi) => {
+    f.alternatives = buildAlternatives({ prevFen: f.prevFen, multi, color: f.color, playedUci: f.uci });
+    if (S.explain === e && !e.claudeDone) { e.text = templateExplanation(f); renderExplain(); }
+  }).catch(() => { f.comparing = false; });
 }
 
 // Ask Claude to explain the last move in plain English. Falls back to the computed facts in words.

@@ -152,7 +152,47 @@ export function computeFacts({ prevFen, uci, prev, cur, label, color }) {
     forkAgainstUs, walkedIntoPin: walkedIntoPin.slice(0, 2), weCreatedPin: weCreatedPin.slice(0, 1), ourFork, missedFork,
     forcedMateAgainstUs: mateRes !== null && mateRes < 0 ? Math.abs(mateRes) : null,
     missed, bestSacrifice, careless,
+    // For good and best moves: what the move itself does, and the engine's plan from it.
+    color, uci, alternatives: null,
+    playedWhy: safe(() => describeMove(prevFen, uci, color, (prev && prev.pv) || []).reasons) || [],
+    engineLine: prev && prev.pv ? uciToSans(prevFen, prev.pv, 6) : [],
   };
+}
+
+// A plain-words reading of an evaluation in pawns, from the mover's side.
+function plainEval(p) {
+  if (p === null || p === undefined) return '';
+  const a = Math.abs(p);
+  if (a < 0.5) return 'about equal';
+  if (a < 1.5) return p > 0 ? 'you are slightly better' : 'you are slightly worse';
+  if (a < 3) return p > 0 ? 'you are clearly better' : 'you are clearly worse';
+  return p > 0 ? 'you are winning' : 'you are losing';
+}
+
+// Why a "best" move was strong, from exact facts: what it does, what the position is after it, and how it
+// compares with the engine's other choices (filled in the first time "Why?" is opened).
+function bestMoveWhy(f, nice) {
+  const parts = [...nice];
+  const reasons = f.playedWhy || [];
+  if (reasons.length) parts.push(`${f.move} ${reasons.join(' and ')}.`);
+  const ev = f.evalAfter;
+  if (ev !== null && ev !== undefined) parts.push(`After it the engine rates the position ${fmt(ev)} for you (${plainEval(ev)}).`);
+  const alts = (f.alternatives || []).filter((a) => a.evalForUser !== null || a.mate !== null);
+  if (alts.length && ev !== null && ev !== undefined) {
+    const a = alts[0];
+    const ae = a.mate !== null && a.mate < 0 ? -20 : a.mate !== null && a.mate > 0 ? 20 : a.evalForUser;
+    const gap = ev - ae;
+    const shown = a.mate ? `mate in ${Math.abs(a.mate)} for ${a.mate > 0 ? 'you' : 'them'}` : fmt(a.evalForUser);
+    if (gap >= 1) parts.push(`It was clearly the best choice. The next best move, ${a.san}, would leave you at ${shown}, about ${gap.toFixed(1)} pawns worse.`);
+    else if (gap >= 0.3) parts.push(`The next best move was ${a.san} (${shown}), a little behind.`);
+    else if (gap <= -0.3) parts.push(`The engine scored a couple of other moves a little higher (${alts.slice(0, 2).map((x) => x.san + ' ' + (x.mate ? 'mate' : fmt(x.evalForUser))).join(', ')}), so this was one of several good choices rather than the single best.`);
+    else parts.push(`Several moves were about as good (${alts.slice(0, 2).map((x) => x.san + ' ' + (x.mate ? 'mate' : fmt(x.evalForUser))).join(', ')}), so this was a fine pick.`);
+  } else if (!f.alternatives) {
+    parts.push('(Comparing with the engine\'s other choices…)');
+  }
+  if (f.engineLine && f.engineLine.length >= 3 && f.engineLine[0] === f.move) parts.push(`The engine\'s expected continuation: ${f.engineLine.join(' ')}.`);
+  if (!reasons.length) parts.push('It does not capture, check or threaten anything right away. It is a quiet move that the engine likes because it keeps your pieces working together and your position safe.');
+  return parts.join(' ');
 }
 
 // ---------- fallback: the same facts in words (no AI) ----------
@@ -168,7 +208,7 @@ export function templateExplanation(f) {
   }
   const carelessText = '';
   if (f.label === 'best') {
-    return (nice.length ? nice.join(' ') : 'This was the strongest move available, so there is nothing to fix.') + carelessText;
+    return bestMoveWhy(f, nice) + carelessText;
   }
   if (f.label === 'good') {
     // A fine move that was not the very best: say what it gives up or what the top move did better.
