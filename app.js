@@ -240,7 +240,7 @@ async function showMyGames() {
   // Choose which games to download: tick the ones you want (the filters above narrow the list), then save them as one file.
   const chooseBar = el('div', 'choosebar');
   if (!MY.choose) {
-    const start = el('button', 'linkbtn', 'Choose games to download…'); start.type = 'button';
+    const start = el('button', '', 'Select multiple'); start.type = 'button'; start.title = 'Tick several games, then download just those';
     start.onclick = () => { MY.choose = true; MY.more = true; showMyGames(); };
     chooseBar.appendChild(start);
   } else {
