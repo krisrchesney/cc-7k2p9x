@@ -139,10 +139,39 @@ export class Engine {
     const top = scored[0].s;
     let pool = scored.filter((c) => c.s >= top - h.maxLoss && (c.s > -5000 || top <= -5000));
     if (!pool.length) pool = [scored[0]];
+    const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+    // A human usually checks "can they just take something of mine?" before moving. So most of the time (`care`),
+    // drop candidate moves that lose material at once: the moved piece or another of its pieces can be captured for
+    // more than the move wins. The rest of the time it overlooks, which is where the believable blunders come from.
+    // Moves are scored by material only: points won by the move, minus the best capture the opponent has next
+    // (counting one recapture).
+    if (h.care && Math.random() < h.care) {
+      const swing = (uci) => {
+        try {
+          const g = new Chess(fen);
+          const mover = g.turn();
+          const m = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+          let worst = 0;
+          for (const r of g.moves({ verbose: true })) {
+            if (!r.captured) continue;
+            g.move(r);
+            const recapture = g.attackers(r.to, mover).length > 0;
+            g.undo();
+            const gain = VAL[r.captured] - (recapture ? VAL[r.piece] : 0);
+            if (gain > worst) worst = gain;
+          }
+          return (m.captured ? VAL[m.captured] : 0) - worst;
+        } catch { return 0; }
+      };
+      // Keep the moves that lose no more than the least bad one (and never more than a point), so when everything
+      // loses something (a piece is already attacked) it still will not throw a queen away.
+      const sw = pool.map((c) => ({ c, s: swing(c.move) }));
+      const floor = Math.min(-1, Math.max(...sw.map((x) => x.s)));
+      pool = sw.filter((x) => x.s >= floor).map((x) => x.c);
+    }
     // Almost always take an obvious capture that costs nothing: a piece (or pawn) it can win for free, or win more
     // than it risks, as long as the engine does not see a trap. `grab` is how often it does (0 = never).
     if (h.grab) {
-      const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
       const grabs = [];
       for (const c of pool) {
         if (c.s < top - (h.grabTol === undefined ? 150 : h.grabTol)) continue; // the engine thinks it is a mistake

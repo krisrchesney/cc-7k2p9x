@@ -24,11 +24,11 @@ const PIECE_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen',
 // `range` is a rough guess at a chess.com-style rapid rating, shown to the player; `rating` is the measured
 // relative scale used for ordering and the progress rating.
 export const LEVELS = [
-  { id: 'beginner', name: 'Beginner', rating: 140, range: '300-500', human: { depth: 1, n: 8, T: 3000, maxLoss: 1400, grab: 0.9 } },
-  { id: 'novice', name: 'Novice', rating: 480, range: '500-700', human: { depth: 1, n: 8, T: 1500, maxLoss: 1100, grab: 0.9 } },
-  { id: 'easy', name: 'Easy', rating: 560, range: '600-800', human: { depth: 2, n: 8, T: 700, maxLoss: 800, grab: 0.9 } },
-  { id: 'casual', name: 'Casual', rating: 1080, range: '900-1100', human: { depth: 2, n: 8, T: 380, maxLoss: 600, grab: 0.9 } },
-  { id: 'improver', name: 'Improver', rating: 1240, range: '1100-1300', human: { depth: 2, n: 8, T: 200, maxLoss: 450, grab: 0.95 } },
+  { id: 'beginner', name: 'Beginner', rating: 140, range: '300-500', human: { depth: 1, n: 8, T: 1200, maxLoss: 800, care: 0.6, grab: 0.9 } },
+  { id: 'novice', name: 'Novice', rating: 480, range: '500-700', human: { depth: 1, n: 8, T: 700, maxLoss: 700, care: 0.7, grab: 0.9 } },
+  { id: 'easy', name: 'Easy', rating: 560, range: '600-800', human: { depth: 2, n: 8, T: 450, maxLoss: 600, care: 0.8, grab: 0.9 } },
+  { id: 'casual', name: 'Casual', rating: 1080, range: '900-1100', human: { depth: 2, n: 8, T: 250, maxLoss: 400, care: 0.75, grab: 0.9 } },
+  { id: 'improver', name: 'Improver', rating: 1240, range: '1100-1300', human: { depth: 2, n: 8, T: 180, maxLoss: 350, care: 0.8, grab: 0.95 } },
   { id: 'club', name: 'Club', rating: 1470, range: '1400-1700', elo: 1500, movetime: 300 },
   { id: 'strong', name: 'Strong', rating: 1710, range: '1800-2000', elo: 1900, movetime: 400 },
   { id: 'max', name: 'Maximum', rating: 2100, range: '2500+', movetime: 800 },
