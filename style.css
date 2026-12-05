@@ -376,7 +376,10 @@ table.games th { color: var(--muted); font-weight: 600; font-size: .75rem; }
 .opening { font-weight: 500; font-size: .8rem; padding: 3px 9px; }
 
 .game-list .grow { display: flex; gap: 6px; }
-.game-list .grow > button:first-child { flex: 1; }
+.game-list .grow > .gbtn { flex: 1; }
+.game-list .grow > .pick { flex: none; width: 22px; align-self: center; margin: 0 4px; }
+.choosebar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.choosebar .linkbtn { padding: 0; }
 .game-list .dl1 { flex: none; font-size: 13px; padding: 4px 10px; }
 .game-list .linkbtn { background: none; }
 .listbar { display: flex; gap: 8px; flex-wrap: wrap; }

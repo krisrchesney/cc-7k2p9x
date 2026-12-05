@@ -5,7 +5,7 @@ import { initDrill } from './drill.js';
 import { explainPreferred, describeMove } from './alternatives.js';
 import { loadOpenings, openingPath, lookup, bookMoves } from './openings.js';
 import { sanMeaning } from './notation.js';
-import { loadAllGames, downloadOneGame } from './gamelog.js';
+import { loadAllGames, downloadOneGame, downloadGames } from './gamelog.js';
 import { initProgress } from './progress.js';
 import { initProfile, refreshProfileNote } from './profile.js';
 import { classify, cpOf, winPct, LABELS, LABEL_TEXT } from './feedback.js';
@@ -130,7 +130,7 @@ function pgnOf(rec) {
   try { const g = new Chess(); for (const s of sans) g.move(s); return g.pgn(); } catch { return null; }
 }
 
-const MY = { sort: 'new', result: 'all', color: 'all', opening: 'all', bot: 'all', more: false };
+const MY = { sort: 'new', result: 'all', color: 'all', opening: 'all', bot: 'all', more: false, choose: false, picked: new Set() };
 const FIRST_SHOWN = 6;
 
 const resultKind = (r) => (r.result === 'win' ? 'win' : r.result === 'loss' || r.result === 'resigned' ? 'loss' : r.result === 'draw' ? 'draw' : 'open');
@@ -237,6 +237,28 @@ async function showMyGames() {
   }
   list.appendChild(count);
 
+  // Choose which games to download: tick the ones you want (the filters above narrow the list), then save them as one file.
+  const chooseBar = el('div', 'choosebar');
+  if (!MY.choose) {
+    const start = el('button', 'linkbtn', 'Choose games to download…'); start.type = 'button';
+    start.onclick = () => { MY.choose = true; MY.more = true; showMyGames(); };
+    chooseBar.appendChild(start);
+  } else {
+    const shownIds = filtered.map((x) => x.r.id);
+    const nPicked = MY.picked.size;
+    const all = el('button', 'linkbtn', `Tick all ${total} shown`); all.type = 'button';
+    all.onclick = () => { for (const id of shownIds) MY.picked.add(id); showMyGames(); };
+    const none = el('button', 'linkbtn', 'Clear ticks'); none.type = 'button';
+    none.onclick = () => { MY.picked.clear(); showMyGames(); };
+    const go = el('button', '', nPicked ? `Download ${nPicked} game${nPicked === 1 ? '' : 's'}` : 'Download ticked games'); go.type = 'button';
+    go.disabled = nPicked === 0;
+    go.onclick = () => { const recs = have.map((x) => x.r).filter((r) => MY.picked.has(r.id)); if (recs.length) downloadGames(recs); };
+    const done = el('button', 'linkbtn', 'Done'); done.type = 'button';
+    done.onclick = () => { MY.choose = false; MY.picked.clear(); showMyGames(); };
+    chooseBar.append(all, none, go, done);
+  }
+  list.appendChild(chooseBar);
+
   const dayName = (d) => {
     const t = new Date(); const y = new Date(Date.now() - 864e5);
     return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday'
@@ -267,7 +289,12 @@ async function showMyGames() {
     b.onclick = () => loadPgn(pgn, 'My game vs ' + bot + ' bot', r.color === 'black');
     const dl = el('button', 'dl1', 'Save'); dl.type = 'button'; dl.title = 'Download just this game as a file';
     dl.onclick = () => downloadOneGame(r);
-    row.append(b, dl);
+    if (MY.choose) {
+      const tick = el('input', 'pick'); tick.type = 'checkbox'; tick.checked = MY.picked.has(r.id);
+      tick.setAttribute('aria-label', `Select the game on ${stamp}`);
+      tick.onchange = () => { if (tick.checked) MY.picked.add(r.id); else MY.picked.delete(r.id); showMyGames(); };
+      row.append(tick, b);
+    } else row.append(b, dl);
     list.appendChild(row);
   }
   if (!total) list.appendChild(el('p', 'note small', 'No games match those filters.'));

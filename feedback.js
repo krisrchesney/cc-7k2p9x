@@ -50,11 +50,13 @@ export function classify(prev, cur, playedUci, color, prevFen = null) {
 }
 
 // Centipawns this move gave away compared with the best move, and the label that earns.
-// Limits are tunable. Scores beyond +-2000 are treated as equal (a won game is a won game).
+// Limits are tunable. Scores beyond +-1000 are treated as equal (a won game is a won game).
 export const PAWN_LIMITS = { best: 30, good: 70, inaccuracy: 130, mistake: 250 }; // centipawns behind the best move
 const STILL_WINNING = 500; // if you are still this far ahead after the move, it can be no worse than an Inaccuracy
 function rateByPawns(out, prev, cur, cpBefore, cpAfter, sign) {
-  const clamp = (v) => Math.max(-2000, Math.min(2000, v));
+  // Past +-10 pawns a game is decided, and the engine's number there jumps around from search to search (+13 one time,
+  // +20 the next), so differences out there are noise, not a real gap between two moves.
+  const clamp = (v) => Math.max(-1000, Math.min(1000, v));
   const behind = clamp(cpBefore) - clamp(cpAfter);
   out.pawnsBehind = Math.max(0, Math.round(behind / 10) / 10);
   let label = behind <= PAWN_LIMITS.best ? 'best' : behind <= PAWN_LIMITS.good ? 'good' : behind <= PAWN_LIMITS.inaccuracy ? 'inaccuracy' : behind <= PAWN_LIMITS.mistake ? 'mistake' : 'blunder';
@@ -68,6 +70,8 @@ function rateByPawns(out, prev, cur, cpBefore, cpAfter, sign) {
   } else if (cpAfter >= STILL_WINNING && LABELS.indexOf(label) > LABELS.indexOf('inaccuracy')) {
     label = 'inaccuracy'; // still clearly winning: flag it, but do not call it a mistake or blunder
   }
+  // A forced mate was there and this move drops it but keeps a big lead: Good, not Best (the lead is why it is not worse).
+  if (mateBefore !== null && mateAfter === null && label === 'best' && cpAfter >= STILL_WINNING) { label = 'good'; out.lostMate = true; }
   if (cpAfter >= STILL_WINNING && label !== 'best') out.stillWinning = true;
   if (cpBefore <= -300 && label !== 'best' && label !== 'good') out.pawnsLost = out.pawnsBehind; // already lost: say how much worse it got
   out.label = label;

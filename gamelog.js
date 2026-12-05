@@ -98,6 +98,8 @@ export async function saveJson(fname, records) {
 export const downloadLocalGames = () => saveJson(`chess-coach-games-${stamp()}.json`, localGames());
 // One game, named after when it was played.
 export const downloadOneGame = (rec) => saveJson(`chess-coach-game-${stamp(new Date(rec.startedAt))}.json`, [rec]);
+// Any chosen set of games, as one file (a single game gets the one-game name).
+export const downloadGames = (recs) => (recs.length === 1 ? downloadOneGame(recs[0]) : saveJson(`chess-coach-games-${stamp()}.json`, recs));
 
 // ---------- backup import ----------
 // Records from a file are untrusted: keep only well-formed ones, as plain JSON.

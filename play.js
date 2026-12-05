@@ -550,8 +550,13 @@ async function userMove(from, to) {
           S.explain.text = templateExplanation(facts);
           renderExplain();
         }
-        renderBetter(alts, facts);
-        S.log.event('better', { ply: ply + 1, alts: alts.map((a) => ({ san: a.san, why: a.reasons.join(' and ') })) });
+        // Only list a move as "better" if it is really better than the one played (0.7 pawns, the Good limit). Past +-10
+        // pawns the numbers are noise, so two winning moves are never shown as better than each other.
+        const cap = (v) => Math.max(-10, Math.min(10, v));
+        const playedEval = facts.evalAfter;
+        const shown = alts.filter((a) => a.mate !== null && a.mate > 0 ? true : a.evalForUser == null || playedEval == null || cap(a.evalForUser) - cap(playedEval) >= 0.7);
+        renderBetter(shown, facts);
+        S.log.event('better', { ply: ply + 1, alts: shown.map((a) => ({ san: a.san, why: a.reasons.join(' and ') })) });
       }).catch(() => {});
     }
     // Claude's wording waits for the bot's real reply (so it describes what happened), up to a few seconds.
@@ -709,7 +714,8 @@ function showFeedback(label, m, note = '') {
   const top = label.engineBest ? sanFromUci(label.prevFen, label.engineBest) : null;
   if (label.label === 'best') txt += top && !label.isEngineMove ? `, about equal to ${top}. Well done.` : '. Well done.';
   else if (label.label === 'good') {
-    txt += label.mateSlower && top ? `. You still mate, but ${top} was ${label.mateSlower === 1 ? 'a move' : label.mateSlower + ' moves'} faster.` : '.';
+    txt += label.mateSlower && top ? `. You still mate, but ${top} was ${label.mateSlower === 1 ? 'a move' : label.mateSlower + ' moves'} faster.`
+      : label.lostMate && top ? `. You are still winning big, but ${top} had a forced checkmate.` : '.';
   } else {
     if (top) txt += `. Better: ${top}.`;
     if (label.stillWinning) txt += ' You are still clearly winning.';
