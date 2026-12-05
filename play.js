@@ -516,7 +516,8 @@ async function userMove(from, to) {
   // "Good" covers moves a little behind the best one: say how far behind, in pawns, so it is not mistaken for "best".
   if (S.facts && label && label.label === 'good' && S.facts.evalBefore != null && S.facts.evalAfter != null) {
     const behind = S.facts.evalBefore - S.facts.evalAfter;
-    if (behind >= 0.3 && S.facts.bestMove) $('play-feedback').textContent = `${m.san}: Good, about ${behind.toFixed(1)} pawns behind the best (${S.facts.bestMove}).`;
+    if (label.stillWinning && S.facts.bestMove && !label.lostMate && !label.mateSlower) $('play-feedback').textContent = `${m.san}: Good. You are still clearly winning, though ${S.facts.bestMove} was stronger.`;
+    else if (behind >= 0.1 && S.facts.bestMove && !label.lostMate && !label.mateSlower) $('play-feedback').textContent = `${m.san}: Good, about ${behind.toFixed(1)} pawns behind the best (${S.facts.bestMove}).`;
   }
   // A faster win was available (for example mate in 1) even though the move kept the win.
   if (S.facts && label && label.label === 'best' && S.facts.missed === 'checkmate') {

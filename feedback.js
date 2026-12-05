@@ -8,8 +8,8 @@ export const LABEL_TEXT = {
   best: 'Best', good: 'Good', inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder',
 };
 export const LABEL_HELP = {
-  best: "The strongest move, or within 0.3 pawns of it.",
-  good: 'A fine move, up to 0.7 pawns behind the best one (or a slower way to win).',
+  best: "The strongest move, or one the engine scores the same (within 0.1 pawns).",
+  good: 'A fine move, up to 0.7 pawns behind the best one. If you are already winning by about 5 pawns or more, any move that keeps that win is Good. A slower way to checkmate is Good too.',
   inaccuracy: "A weaker move than the best one, but not a disaster. It is roughly 0.7 to 1.3 pawns worse than the best move.",
   mistake: 'It gives up real ground: roughly 1.3 to 2.5 pawns worse than the best move.',
   blunder: 'It loses a lot, more than 2.5 pawns compared with the best move. Often a piece, or the game.',
@@ -51,8 +51,8 @@ export function classify(prev, cur, playedUci, color, prevFen = null) {
 
 // Centipawns this move gave away compared with the best move, and the label that earns.
 // Limits are tunable. Scores beyond +-1000 are treated as equal (a won game is a won game).
-export const PAWN_LIMITS = { best: 30, good: 70, inaccuracy: 130, mistake: 250 }; // centipawns behind the best move
-const STILL_WINNING = 500; // if you are still this far ahead after the move, it can be no worse than an Inaccuracy
+export const PAWN_LIMITS = { best: 10, good: 70, inaccuracy: 130, mistake: 250 }; // centipawns behind the best move
+const STILL_WINNING = 500; // if you are still this far ahead after the move, the gap to the best move does not matter: it is Good
 function rateByPawns(out, prev, cur, cpBefore, cpAfter, sign) {
   // Past +-10 pawns a game is decided, and the engine's number there jumps around from search to search (+13 one time,
   // +20 the next), so differences out there are noise, not a real gap between two moves.
@@ -67,8 +67,8 @@ function rateByPawns(out, prev, cur, cpBefore, cpAfter, sign) {
     const slower = mateAfter + 1 - mateBefore;
     label = slower <= 0 ? 'best' : 'good';
     out.mateSlower = Math.max(0, slower);
-  } else if (cpAfter >= STILL_WINNING && LABELS.indexOf(label) > LABELS.indexOf('inaccuracy')) {
-    label = 'inaccuracy'; // still clearly winning: flag it, but do not call it a mistake or blunder
+  } else if (cpAfter >= STILL_WINNING && LABELS.indexOf(label) > LABELS.indexOf('good')) {
+    label = 'good'; // still clearly winning: a weaker move that keeps a won game is Good, not a mistake
   }
   // A forced mate was there and this move drops it but keeps a big lead: Good, not Best (the lead is why it is not worse).
   if (mateBefore !== null && mateAfter === null && label === 'best' && cpAfter >= STILL_WINNING) { label = 'good'; out.lostMate = true; }
