@@ -1,6 +1,7 @@
 import { Chess } from './vendor/chess.js';
-import { Engine } from './engine.js?v=2';
+import { Engine } from './engine.js?v=3';
 import { drawBoard } from './board.js';
+import { loadBook, pickBookMove } from './book.js';
 import { classify, cpOf, LABEL_TEXT } from './feedback.js';
 import { loadOpenings, lookup, bookMoves, baseNames } from './openings.js';
 import { GameLog, localGames, downloadLocalGames } from './gamelog.js';
@@ -18,23 +19,24 @@ const $ = (id) => document.getElementById(id);
 const LABEL_MARK = { best: '★', good: '✓', inaccuracy: '?!', mistake: '?', blunder: '??' };
 const PIECE_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
-// Bot levels. `rating` is measured by playing the levels against each other and Stockfish's own rating
-// limiter, so it is a relative scale for this app (not a chess.com rating). Weak levels use a very shallow
-// search and also play a random legal move now and then (`blunder` = chance per move).
-// `range` is a rough guess at a chess.com-style rapid rating, shown to the player; `rating` is the measured
-// relative scale used for ordering and the progress rating.
+// Bot levels. The five human-like levels are tuned to play like real Lichess players of a rating band: the settings
+// (`human`) were fitted so the bot's average loss per move, its rate of big mistakes and how often it takes a free
+// piece match 322,000 real games from the Lichess open database (see tools/). `range` is that Lichess rating band, shown
+// to the player; `band` picks which real players' opening choices it copies (data/openings-human).
+// `rating` is a relative scale for this app, measured by playing the levels against each other (tools/calibrate.html);
+// it orders the levels and drives the progress rating. It is not a Lichess or chess.com rating.
 export const LEVELS = [
-  { id: 'beginner', name: 'Beginner', rating: 140, range: '300-500', human: { depth: 1, n: 8, T: 1200, maxLoss: 800, care: 0.6, grab: 0.9 } },
-  { id: 'novice', name: 'Novice', rating: 480, range: '500-700', human: { depth: 1, n: 8, T: 700, maxLoss: 700, care: 0.7, grab: 0.9 } },
-  { id: 'easy', name: 'Easy', rating: 560, range: '600-800', human: { depth: 2, n: 8, T: 450, maxLoss: 600, care: 0.8, grab: 0.9 } },
-  { id: 'casual', name: 'Casual', rating: 1080, range: '900-1100', human: { depth: 2, n: 8, T: 250, maxLoss: 400, care: 0.75, grab: 0.9 } },
-  { id: 'improver', name: 'Improver', rating: 1240, range: '1100-1300', human: { depth: 2, n: 8, T: 180, maxLoss: 350, care: 0.8, grab: 0.95 } },
-  { id: 'club', name: 'Club', rating: 1470, range: '1400-1700', elo: 1500, movetime: 300 },
-  { id: 'strong', name: 'Strong', rating: 1710, range: '1800-2000', elo: 1900, movetime: 400 },
-  { id: 'max', name: 'Maximum', rating: 2100, range: '2500+', movetime: 800 },
+  { id: 'beginner', name: 'Beginner', rating: 700, range: 'under 800', band: 0, human: { depth: 1, n: 16, T: 567, maxLoss: 452, slip: 0.298, slipLoss: 2597, care: 0.59, grab: 0.95 } },
+  { id: 'novice', name: 'Novice', rating: 860, range: '800 to 1000', band: 1, human: { depth: 1, n: 12, T: 629, maxLoss: 511, slip: 0.277, slipLoss: 935, care: 0.87, grab: 0.95 } },
+  { id: 'easy', name: 'Easy', rating: 1030, range: '1000 to 1200', band: 2, human: { depth: 2, n: 8, T: 680, maxLoss: 575, slip: 0.25, slipLoss: 1200, care: 0.85, grab: 0.95 } },
+  { id: 'casual', name: 'Casual', rating: 1240, range: '1200 to 1400', band: 3, human: { depth: 2, n: 8, T: 467, maxLoss: 291, slip: 0.292, slipLoss: 661, care: 0.93, grab: 0.95 } },
+  { id: 'improver', name: 'Improver', rating: 1340, range: '1400 to 1600', band: 4, human: { depth: 2, n: 8, T: 193, maxLoss: 237, slip: 0.268, slipLoss: 1026, care: 0.77, grab: 0.95 } },
+  { id: 'club', name: 'Club', rating: 1470, range: '1500 to 1700', band: 5, elo: 1500, movetime: 300 },
+  { id: 'strong', name: 'Strong', rating: 1710, range: '1800 to 2000', band: 6, elo: 1900, movetime: 400 },
+  { id: 'max', name: 'Maximum', rating: 2100, range: '2500+', band: 7, movetime: 800 },
 ];
 
-export const levelLabel = (l) => `${l.name} (${l.range.endsWith('+') ? l.range : 'about ' + l.range.replace('-', ' to ')})`;
+export const levelLabel = (l) => `${l.name} (${l.range} on Lichess)`;
 
 const S = {
   game: null, color: 'w', level: LEVELS[1], active: false, busy: false,
@@ -315,7 +317,11 @@ async function botMove() {
   const started = Date.now();
   let uci = null;
   let err = '';
-  try { uci = await ensureBot().bot(S.game.fen(), S.level); } catch (e) { err = e.message || String(e); }
+  try {
+    // In the first moves, pick what real players of this level choose; after that (or off the table) the engine logic decides.
+    uci = pickBookMove(S.game.fen(), await loadBook(S.level.band));
+    if (!uci) uci = await ensureBot().bot(S.game.fen(), S.level);
+  } catch (e) { err = e.message || String(e); }
   // Don't answer instantly on the weak levels: it feels abrupt.
   const wait = 400 - (Date.now() - started);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));

@@ -4,7 +4,7 @@ A chess teaching app that runs entirely in the browser. Play bots from beginner 
 
 ## What it does
 
-- **Play a bot** at eight levels, from Beginner to Maximum, using Stockfish compiled to WebAssembly. The weaker levels pick from the engine's top moves, so they make believable slips instead of random blunders.
+- **Play a bot** at eight levels, from Beginner to Maximum, using Stockfish compiled to WebAssembly. The weaker levels are fitted to how real Lichess players of that rating play: believable slips, free captures taken, and openings chosen the way real players choose them.
 - **Move feedback**: every move you make is labeled best, good, inaccuracy, mistake or blunder, based on how far it is from the best move available at that moment, in pawns (best: within 0.3, good: within 0.7, inaccuracy: within 1.3, mistake: within 2.5, otherwise blunder). That holds whether you are winning, level or losing. If you are still far ahead after a move, it is never called worse than an inaccuracy, and a slower way to a forced mate is Good, not Best.
 - **Explanations**: for mistakes it lists exact facts (a piece left hanging, the opponent's best reply, material lost, what the engine wanted).
 - **Hints**: a nudge first, then the exact move. **Take-back** to retry a move.
@@ -33,6 +33,12 @@ python serve.py
 
 Then open http://localhost:8765/index.html. The page must be served over HTTP; opening `index.html` as a file will not load the engine. Add `--lan` to let other devices on your home network connect.
 
+## Use it on a phone with no wifi
+
+Open the page once while online, then add it to the home screen ("Add to Home screen" or "Install app" in the browser menu). The first visit saves every file the app needs (about 4 MB, mostly the Stockfish engine), so after that it opens and plays with no internet. Move feedback, the bots, opening practice and your history all work offline. Importing games by chess.com username and any Claude-written explanations need internet. The fonts fall back to your device's own fonts offline.
+
+Note for iPhone: Safari can clear a site's saved files if it is not opened for several weeks, so keep a backup of your profile (see above).
+
 ## Fair play
 
 Use this for practice against the bot and for reviewing finished games. Using an engine or hints during a live game on chess.com or another site breaks their fair-play rules.
@@ -44,8 +50,14 @@ This project is released under the GNU GPL v3 (see `LICENSE`), partly because it
 - [Stockfish.js](https://github.com/nmrugg/stockfish.js) by Chess.com / nmrugg, built on [Stockfish](https://stockfishchess.org/): GPL v3. Files in `vendor/`.
 - [chess.js](https://github.com/jhlywa/chess.js) by Jeff Hlywa: BSD 2-Clause. `vendor/chess.js`.
 - Opening names and lines from the [Lichess chess-openings](https://github.com/lichess-org/chess-openings) list: CC0 (public domain). `data/`. The files were renamed from `.tsv` to `.txt` with the content unchanged.
+- Game statistics and opening choices come from the [Lichess open database](https://database.lichess.org/) (CC0, public domain); only aggregate counts are stored here (`data/openings-human/`).
 - Fonts (Inter, Space Grotesk) load from Google Fonts, so your browser contacts Google when the page opens.
 
-## About the bot ratings
+## About the bot levels
 
-The five weaker levels pick among the engine's top moves with some randomness, so they make believable slips. Most of the time (75 to 95%, depending on the level) they also check that a move does not simply hand over material, and drop moves that do, so their mistakes look like oversights rather than random giveaways. They also take an obvious free capture (a piece or pawn they can win for nothing, with no trap) about 90 to 95% of the time, so they do not walk past a hanging piece. The bot levels were measured by playing them against each other (`tools/calibrate.html`, 8 to 10 games per pairing) and fitting a scale with the Club level fixed at 1470. They rank the levels reliably but are relative to this app, not chess.com or FIDE ratings. The ranges shown next to each level (for example Casual, about 900 to 1100) are rough guesses at a chess.com-style rating, not official numbers.
+The five human-like levels (Beginner to Improver) are fitted to real players. I measured 322,000 rated games from the [Lichess open database](https://database.lichess.org/) (blitz, rapid and classical, October 2026, players of similar rating) and scored 24,000 of them with Lichess's own engine evaluations. For each rating band that gives an average loss per move, how often a move is much worse than the best one, and how often a free capture is taken. Each level's settings (`human` in `play.js`) were searched so the bot's numbers match one band on about 3,000 real positions, using `tools/tunedata.js`. The bot picks among the engine's top moves, almost always avoids simply handing material away (`care`), almost always takes an obvious free capture (`grab`), and now and then slips (`slip`), which is how real players make the occasional bigger mistake. The first moves come from tables of what real players of that band chose (`data/openings-human/`).
+
+- **Ranges are Lichess ratings.** Lichess and chess.com ratings differ, and the fit is approximate: it matches how often a player makes mistakes, not how well they plan. Club and Strong are Stockfish's own strength limiter, so their ranges come from how their error rates compare with the bands.
+- **Self-play is harsher than real games.** Bots playing each other reach messier, more one-sided positions than real games, so measured by self-play they make more mistakes than the bands they were fitted to.
+- **The level order is checked by play.** Levels were played against each other (`tools/roundrobin.js`, 16 games per pairing) to set the relative `rating` used for the progress rating. That scale is relative to this app: it is not a Lichess, chess.com or FIDE rating.
+- **Only counts are kept.** The repository holds aggregate counts, never games, player names or game ids. The tools that produced them are in `tools/` (`lichess_sample.py`, `build_openings.py`, `sample_positions.py`, `tunedata.js`, `measure.js`, `roundrobin.js`).
