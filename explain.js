@@ -174,6 +174,8 @@ function plainEval(p) {
 function bestMoveWhy(f, nice) {
   const parts = [...nice];
   const reasons = f.playedWhy || [];
+  // Best means "the top move or within about a point of it", so say when the engine's top choice was a different move.
+  if (f.bestMove) parts.push(`The engine's top choice was ${f.bestMove}. ${f.move} scored ${f.loss <= 0 ? 'the same' : 'within ' + f.loss + ' point' + (f.loss === 1 ? '' : 's') + ' of it'}, so the two are effectively tied.`);
   if (reasons.length) parts.push(`${f.move} ${reasons.join(' and ')}.`);
   const ev = f.evalAfter;
   if (ev !== null && ev !== undefined) parts.push(`After it the engine rates the position ${fmt(ev)} for you (${plainEval(ev)}).`);

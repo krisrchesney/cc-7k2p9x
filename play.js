@@ -674,7 +674,7 @@ function showFeedback(label, m, note = '') {
   // One short line. The detail (why, better moves, book notes) is one tap away under "Why?".
   let txt = `${m.san}: ${LABEL_TEXT[label.label]}`;
   const top = label.engineBest ? sanFromUci(label.prevFen, label.engineBest) : null;
-  if (label.label === 'best') txt += '. Well done.';
+  if (label.label === 'best') txt += top && !label.isEngineMove ? `, about equal to ${top}. Well done.` : '. Well done.';
   else if (label.label === 'good') txt += '.';
   else {
     if (top) txt += `. Better: ${top}.`;
