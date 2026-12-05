@@ -53,22 +53,26 @@ export function classify(prev, cur, playedUci, color, prevFen = null) {
   else label = 'blunder';
   const out = { label, loss, before, after, engineBest: prev.best || null, isEngineMove };
   if (prevFen && !isEngineMove && (label === 'best' || label === 'good')) materialCheck(out, prev, cur, playedUci, color, prevFen);
-  if (!isEngineMove) lostGameCheck(out, sign * a, sign * b);
+  if (!isEngineMove) pawnCheck(out, sign * a, sign * b);
   return out;
 }
 
-// Winning chances also flatten when you are far BEHIND: from -6 pawns, losing a queen for a rook barely moves them,
-// so the move would look "good". When the game is already clearly lost, rate the move by how many pawns it costs.
-function lostGameCheck(out, cpBefore, cpAfter) {
-  if (cpBefore > -300) return;
-  const clamp = (v) => Math.max(-2000, Math.min(2000, v));
-  const lost = clamp(cpBefore) - clamp(cpAfter); // centipawns this move gave away
-  const byPawns = lost >= 350 ? 'blunder' : lost >= 200 ? 'mistake' : lost >= 120 ? 'inaccuracy' : null;
-  if (!byPawns || LABELS.indexOf(byPawns) <= LABELS.indexOf(out.label)) return;
+// Rate the move against the best move at that moment, in pawns. Winning chances flatten out when the game is lopsided,
+// so by themselves they call a move "good" just because it did not make things worse. Unless you are already clearly
+// winning (where winning chances plus the material check below decide), a move is only Best or Good if it is close
+// to the engine's top move in pawns; the worse of the two ratings counts.
+export const PAWN_LIMITS = { best: 30, good: 70, inaccuracy: 130, mistake: 250 }; // centipawns behind the best move
+function pawnCheck(out, cpBefore, cpAfter) {
+  if (cpBefore >= 300) return;
+  const clamp = (v) => Math.max(-1500, Math.min(1500, v));
+  const behind = clamp(cpBefore) - clamp(cpAfter); // centipawns this move gave away
+  const byPawns = behind <= PAWN_LIMITS.best ? 'best' : behind <= PAWN_LIMITS.good ? 'good' : behind <= PAWN_LIMITS.inaccuracy ? 'inaccuracy' : behind <= PAWN_LIMITS.mistake ? 'mistake' : 'blunder';
+  out.pawnsBehind = Math.max(0, Math.round(behind / 10) / 10);
+  if (LABELS.indexOf(byPawns) <= LABELS.indexOf(out.label)) return;
   out.originalLabel = out.originalLabel || out.label;
   out.label = byPawns;
-  out.loss = Math.max(out.loss, byPawns === 'blunder' ? 25 : byPawns === 'mistake' ? 13 : 7);
-  out.pawnsLost = Math.round(lost / 10) / 10;
+  out.loss = Math.max(out.loss, byPawns === 'blunder' ? 25 : byPawns === 'mistake' ? 13 : byPawns === 'inaccuracy' ? 7 : 3);
+  if (cpBefore <= -300) out.pawnsLost = out.pawnsBehind; // the game was already lost, so say how much worse it got
 }
 
 // Winning chances stop moving once you are far ahead, so a move that throws a piece away can still look "best".
