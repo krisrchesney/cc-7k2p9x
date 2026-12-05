@@ -678,6 +678,7 @@ function showFeedback(label, m, note = '') {
   else if (label.label === 'good') txt += '.';
   else {
     if (top) txt += `. Better: ${top}.`;
+    if (label.pawnsLost) txt += ` It cost about ${label.pawnsLost.toFixed(1)} more pawns in a game that was already hard.`;
     if (label.label === 'mistake' || label.label === 'blunder') txt += ' You can take it back and try again.';
   }
   box.textContent = txt;

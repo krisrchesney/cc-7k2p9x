@@ -53,7 +53,22 @@ export function classify(prev, cur, playedUci, color, prevFen = null) {
   else label = 'blunder';
   const out = { label, loss, before, after, engineBest: prev.best || null, isEngineMove };
   if (prevFen && !isEngineMove && (label === 'best' || label === 'good')) materialCheck(out, prev, cur, playedUci, color, prevFen);
+  if (!isEngineMove) lostGameCheck(out, sign * a, sign * b);
   return out;
+}
+
+// Winning chances also flatten when you are far BEHIND: from -6 pawns, losing a queen for a rook barely moves them,
+// so the move would look "good". When the game is already clearly lost, rate the move by how many pawns it costs.
+function lostGameCheck(out, cpBefore, cpAfter) {
+  if (cpBefore > -300) return;
+  const clamp = (v) => Math.max(-2000, Math.min(2000, v));
+  const lost = clamp(cpBefore) - clamp(cpAfter); // centipawns this move gave away
+  const byPawns = lost >= 350 ? 'blunder' : lost >= 200 ? 'mistake' : lost >= 120 ? 'inaccuracy' : null;
+  if (!byPawns || LABELS.indexOf(byPawns) <= LABELS.indexOf(out.label)) return;
+  out.originalLabel = out.originalLabel || out.label;
+  out.label = byPawns;
+  out.loss = Math.max(out.loss, byPawns === 'blunder' ? 25 : byPawns === 'mistake' ? 13 : 7);
+  out.pawnsLost = Math.round(lost / 10) / 10;
 }
 
 // Winning chances stop moving once you are far ahead, so a move that throws a piece away can still look "best".
