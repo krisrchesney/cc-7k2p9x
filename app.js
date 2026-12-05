@@ -1,5 +1,5 @@
 ﻿import { Chess } from './vendor/chess.js';
-import { Engine, scoreToPawns, formatScore } from './engine.js?v=3';
+import { Engine, scoreToPawns, formatScore } from './engine.js?v=4';
 import { initPlay, startFromMoves, LEVELS } from './play.js';
 import { initDrill } from './drill.js';
 import { explainPreferred, describeMove } from './alternatives.js';

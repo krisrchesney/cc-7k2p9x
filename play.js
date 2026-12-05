@@ -1,5 +1,5 @@
 import { Chess } from './vendor/chess.js';
-import { Engine } from './engine.js?v=3';
+import { Engine, swingOf, pickSafeHint } from './engine.js?v=4';
 import { drawBoard } from './board.js';
 import { loadBook, pickBookMove } from './book.js';
 import { classify, cpOf, LABEL_TEXT } from './feedback.js';
@@ -784,9 +784,20 @@ async function coachMe() {
   S.coachFen = fen;
   card.hidden = false;
   card.textContent = 'Looking at the position…';
-  const res = await S.turnEval;
+  let res = await S.turnEval;
   if (S.game.fen() !== fen || !S.active) return;
   if (!res || !res.best) { card.textContent = 'The engine is still thinking. Press Coach me again in a moment.'; S.coachFen = null; return; }
+  // The engine's first choice can be a move that simply hangs a piece (it may see a trick, or just be unsure in a lost
+  // position). Suggest the safest of its near-best moves instead.
+  try {
+    const eng0 = getEngine();
+    if (eng0) {
+      const multi = await eng0.analyseMulti(fen, 12, 5);
+      if (S.game.fen() !== fen || !S.active) return;
+      const pick = pickSafeHint(fen, multi, res.best);
+      if (pick && pick.best !== res.best) res = { ...res, best: pick.best, pv: pick.pv, cp: pick.cp, mate: pick.mate };
+    }
+  } catch { /* keep the engine's own choice */ }
 
   // What would the other side do if it were their move? (skipped when you are in check)
   let threatRes = null;
@@ -813,7 +824,7 @@ async function coachMe() {
     row.className = 'cc-actions';
     const show = document.createElement('button');
     show.textContent = 'Show me the move';
-    show.onclick = () => { revealMove(res.best); closeCoach(); };
+    show.onclick = () => { revealMove(res.best, res); closeCoach(); };
     const close = document.createElement('button');
     close.className = 'primary';
     close.textContent = 'Close';
@@ -828,9 +839,9 @@ async function coachMe() {
     finalText: 'Now make your move, or ask to see the engine\'s move.',
     onAnswer: (rec) => S.log.event('coach', { ...rec, ply: S.game.history().length + 1 }),
     onHighlight: (sqs) => { S.hintMove = sqs; S.hintLevel = 2; render(); },
-    escape: { label: 'Just show me the move', run: () => { revealMove(res.best); closeCoach(); } },
+    escape: { label: 'Just show me the move', run: () => { revealMove(res.best, res); closeCoach(); } },
     final: [
-      { label: 'Show me the move', primary: false, run: () => { revealMove(res.best); closeCoach(); } },
+      { label: 'Show me the move', primary: false, run: () => { revealMove(res.best, res); closeCoach(); } },
       { label: 'Close', run: closeCoach },
     ],
   });
@@ -838,14 +849,30 @@ async function coachMe() {
 }
 
 // Showing the exact move is the only part that counts as using a hint.
-function revealMove(uci) {
+function revealMove(uci, res = null) {
   const from = uci.slice(0, 2), to = uci.slice(2, 4);
   const san = sanFromUci(S.game.fen(), uci) || uci;
   S.turnHints = (S.turnHints || 0) + 1;
   S.log.event('hint', { level: 2, ply: S.game.history().length + 1, suggested: san });
   S.hintLevel = 2; S.hintMove = [from, to];
   const why = describeMove(S.game.fen(), uci, S.color).reasons;
-  $('play-hint').textContent = `Try ${san}${why.length ? `. It ${why.join(' and ')}` : ', a quiet improving move'}.`;
+  let text = `Try ${san}${why.length ? `. It ${why.join(' and ')}` : ', a quiet improving move'}.`;
+  // Be honest when the suggestion is a trick (a piece that can be taken) or when the game is already lost.
+  try {
+    const fen = S.game.fen();
+    const same = res && res.best === uci;
+    if (swingOf(fen, uci) <= -1) {
+      const g = new Chess(fen);
+      const line = [];
+      for (const u of (same && res.pv ? res.pv : []).slice(0, 5)) { try { line.push(g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san); } catch { break; } }
+      text += ` Careful: this leaves something of yours that can be captured, so only play it if you see why it works.${line.length >= 3 ? ` The engine's idea: ${line.join(' ')}.` : ''}`;
+    }
+    if (same && res.mate === null && res.cp !== null && res.cp !== undefined) {
+      const mine = (S.color === 'w' ? 1 : -1) * res.cp / 100;
+      if (mine <= -3) text += ` You are clearly behind here (${mine.toFixed(1)}), so this is the toughest try, not a way back to equal.`;
+    }
+  } catch { /* the plain hint is enough */ }
+  $('play-hint').textContent = text;
   render();
 }
 

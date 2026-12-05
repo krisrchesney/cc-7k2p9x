@@ -168,6 +168,45 @@ export class Engine {
   stop() { this._send('stop'); }
 }
 
+const PIECE_VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+// Material result of a move, counting only captures: points the move wins, minus the best capture the opponent then
+// has (one recapture counted). A negative number means the move hands material over.
+export function swingOf(fen, uci) {
+  try {
+    const g = new Chess(fen);
+    const mover = g.turn();
+    const m = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    let worst = 0;
+    for (const r of g.moves({ verbose: true })) {
+      if (!r.captured) continue;
+      g.move(r);
+      const recapture = g.attackers(r.to, mover).length > 0;
+      g.undo();
+      const gain = PIECE_VAL[r.captured] - (recapture ? PIECE_VAL[r.piece] : 0);
+      if (gain > worst) worst = gain;
+    }
+    return (m.captured ? PIECE_VAL[m.captured] : 0) - worst;
+  } catch { return 0; }
+}
+
+// Which of the engine's top moves to suggest as a hint. Among the lines within `tol` centipawns of the best, prefer
+// one that does not simply hand material over (so a hint is not a piece that a pawn can take); keep `preferUci`
+// (the move the engine chose first) when it is safe. If every near-best move hangs something, keep the best one.
+export function pickSafeHint(fen, lines, preferUci = null, tol = 50) {
+  if (!lines || !lines.length) return null;
+  const sign = fen.split(' ')[1] === 'w' ? 1 : -1;
+  const score = (l) => (l.mate !== null ? (sign * l.mate > 0 ? 10000 - Math.abs(l.mate) : -10000 + Math.abs(l.mate)) : sign * l.cp);
+  const sorted = [...lines].sort((a, b) => score(b) - score(a));
+  const near = sorted.filter((l) => score(l) >= score(sorted[0]) - tol);
+  // Keep the moves that give away no more than the least bad one (and never more than a point), so when everything
+  // near-best hangs something it still picks the one that hangs least.
+  const sw = near.map((l) => ({ l, s: swingOf(fen, l.best) }));
+  const floor = Math.min(-1, Math.max(...sw.map((x) => x.s)));
+  const keep = sw.filter((x) => x.s >= floor).map((x) => x.l);
+  return keep.find((l) => l.best === preferUci) || keep[0];
+}
+
 // The choice itself, given the engine's candidate lines (so it can be tested and tuned without an engine).
 // `memo` (optional Map) keeps each move's material numbers between calls for the same position.
 export function chooseHuman(fen, lines, h, rnd = Math.random, memo = new Map()) {
@@ -191,26 +230,8 @@ export function chooseHuman(fen, lines, h, rnd = Math.random, memo = new Map()) 
     if (h.care && rnd() < h.care) {
       const swing = (uci) => {
         const key = 's' + uci;
-        if (memo.has(key)) return memo.get(key);
-        const out = (() => {
-        try {
-          const g = new Chess(fen);
-          const mover = g.turn();
-          const m = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
-          let worst = 0;
-          for (const r of g.moves({ verbose: true })) {
-            if (!r.captured) continue;
-            g.move(r);
-            const recapture = g.attackers(r.to, mover).length > 0;
-            g.undo();
-            const gain = VAL[r.captured] - (recapture ? VAL[r.piece] : 0);
-            if (gain > worst) worst = gain;
-          }
-          return (m.captured ? VAL[m.captured] : 0) - worst;
-        } catch { return 0; }
-        })();
-        memo.set(key, out);
-        return out;
+        if (!memo.has(key)) memo.set(key, swingOf(fen, uci));
+        return memo.get(key);
       };
       // Keep the moves that lose no more than the least bad one (and never more than a point), so when everything
       // loses something (a piece is already attacked) it still will not throw a queen away.
