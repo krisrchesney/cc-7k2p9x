@@ -62,6 +62,30 @@
         <label>Length <select id="set-length"><option value="short">Short</option><option value="detailed">Detailed</option></select></label>
       </div>
     </details>
+    <p class="row"><button type="button" id="bots-info-btn">How the bot levels were built and where the ratings come from</button></p>
+    <dialog id="bots-info" class="info-dialog" aria-labelledby="bots-info-title">
+      <form method="dialog"><button class="info-close" aria-label="Close">×</button></form>
+      <h2 id="bots-info-title">How the bot levels were built</h2>
+      <h3>Where the numbers come from</h3>
+      <p>Real games. I measured 322,000 rated games from the <a href="https://database.lichess.org/" target="_blank" rel="noopener">Lichess open database</a> (blitz, rapid and classical, October 2026, players of similar rating). About 24,000 of them came with Lichess's own engine scores for every move, so I could measure how much each move gave away compared with the best move. Only totals are kept here: no games, player names or game ids.</p>
+      <h3>How each human-like level was built</h3>
+      <p>For each rating band I worked out three things: the average loss per move, how often a move is a big mistake (more than 2.5 pawns worse than the best), and how often a free capture is taken. Then I searched for bot settings that give the same numbers on about 3,000 real positions. The bot picks from the engine's top moves, almost always avoids simply handing over material, almost always takes an obvious free capture, and now and then slips, the way real players do. Its first moves copy what real players of that band choose.</p>
+      <h3>Where the ratings come from</h3>
+      <ul>
+        <li><b>The range next to each level</b> (for example 1200 to 1400) is the Lichess rating band of real players that level is built to play like. It is matched by how often it makes mistakes, not by how well it plans.</li>
+        <li><b>The app rating</b> in the table is a separate number, only used for your progress rating. I got it by having the levels play each other (16 games per pairing) and fitting a scale with Club fixed at 1470.</li>
+      </ul>
+      <table id="bots-table" class="info-table"><thead><tr><th>Level</th><th>Plays like (Lichess)</th><th>App rating</th><th>How it plays</th></tr></thead><tbody></tbody></table>
+      <h3>What to keep in mind</h3>
+      <ul>
+        <li>These are estimates, not official ratings. Lichess and chess.com ratings differ.</li>
+        <li>Bots playing each other make more mistakes than real players in real games, because their games get messy and one-sided.</li>
+        <li>The data is a sample (the first 100 MB of one month), and the level order rests on 16 games per pairing, which is noisy by about 100 points.</li>
+        <li>Club and Strong use Stockfish's own strength limiter. Their ranges come from comparing their mistake rates with the bands. Maximum is full strength.</li>
+        <li>If a level feels too easy or too hard, that is useful. Tell whoever runs this app.</li>
+      </ul>
+      <p class="note small">The tools that made the numbers are in the <a href="https://github.com/krisrchesney/cc-7k2p9x/tree/main/tools" target="_blank" rel="noopener">tools folder</a> of the project.</p>
+    </dialog>
     <details class="settings"><summary>About the bots and fair play</summary>
       <p class="note small">The rating next to each level is the Lichess rating band of real players it is built to play like. The bots were fitted to how 322,000 real games from the Lichess open database were played (how often those players make big mistakes, and how often they take a free piece), and they play openings the way those players do. These are not official ratings, and Lichess ratings run different from chess.com ones. Hints and feedback are for practice against the bot here. Do not use them in live games on chess.com (that breaks their fair-play rules).</p>
     </details>

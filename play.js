@@ -36,7 +36,7 @@ export const LEVELS = [
   { id: 'max', name: 'Maximum', rating: 2100, range: '2500+', band: 7, movetime: 800 },
 ];
 
-export const levelLabel = (l) => `${l.name} (${l.range} on Lichess)`;
+export const levelLabel = (l) => `${l.name} (${l.range})`;
 
 const S = {
   game: null, color: 'w', level: LEVELS[1], active: false, busy: false,
@@ -119,6 +119,20 @@ export function initPlay(opts) {
   };
   $('new-game').onclick = () => openSetup(false);
   $('open-settings').onclick = () => openSetup(true);
+  // "How the bot levels were built": a details window whose table is filled from LEVELS so it never goes stale.
+  const info = $('bots-info');
+  $('bots-info-btn').onclick = () => {
+    const body = $('bots-table').querySelector('tbody');
+    body.textContent = '';
+    for (const l of LEVELS) {
+      const tr = document.createElement('tr');
+      const how = l.human ? 'Fitted to real players' : l.elo ? 'Stockfish with a strength limit' : 'Stockfish at full strength';
+      for (const v of [l.name, l.range, String(l.rating), how]) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+      body.appendChild(tr);
+    }
+    if (info.showModal) info.showModal(); else info.setAttribute('open', '');
+  };
+  info.addEventListener('click', (e) => { if (e.target === info) info.close(); }); // a click on the dimmed backdrop closes it
   $('takeback').onclick = takeBack;
   $('hint').onclick = coachMe;
   $('resign').onclick = () => { $('more-menu').open = false; if (S.active && !confirm('Resign this game?')) return; endGame('You resigned.', 'resigned'); };
