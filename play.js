@@ -787,10 +787,12 @@ async function coachMe() {
   let res = await S.turnEval;
   if (S.game.fen() !== fen || !S.active) return;
   if (!res || !res.best) { card.textContent = 'The engine is still thinking. Press Coach me again in a moment.'; S.coachFen = null; return; }
-  // The engine's first choice can be a move that simply hangs a piece (it may see a trick, or just be unsure in a lost
-  // position). Suggest the safest of its near-best moves instead.
+  // The engine's first choice can be a move that simply hangs a piece. Unless the game is already lost, suggest the
+  // safest of its near-best moves instead. When you are 3 or more pawns behind, a trap (a piece offered on purpose) is
+  // often the best chance to come back, so the engine's own choice stays, with a warning that it can be captured.
   try {
-    const eng0 = getEngine();
+    const lostNow = res.mate === null && res.cp !== null && res.cp !== undefined && (S.color === 'w' ? 1 : -1) * res.cp <= -300;
+    const eng0 = lostNow ? null : getEngine();
     if (eng0) {
       const multi = await eng0.analyseMulti(fen, 12, 5);
       if (S.game.fen() !== fen || !S.active) return;
