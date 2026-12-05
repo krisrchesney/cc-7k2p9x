@@ -675,9 +675,11 @@ function showFeedback(label, m, note = '') {
   let txt = `${m.san}: ${LABEL_TEXT[label.label]}`;
   const top = label.engineBest ? sanFromUci(label.prevFen, label.engineBest) : null;
   if (label.label === 'best') txt += top && !label.isEngineMove ? `, about equal to ${top}. Well done.` : '. Well done.';
-  else if (label.label === 'good') txt += '.';
-  else {
+  else if (label.label === 'good') {
+    txt += label.mateSlower && top ? `. You still mate, but ${top} was ${label.mateSlower === 1 ? 'a move' : label.mateSlower + ' moves'} faster.` : '.';
+  } else {
     if (top) txt += `. Better: ${top}.`;
+    if (label.stillWinning) txt += ' You are still clearly winning.';
     if (label.pawnsLost) txt += ` It cost about ${label.pawnsLost.toFixed(1)} more pawns in a game that was already hard.`;
     if (label.label === 'mistake' || label.label === 'blunder') txt += ' You can take it back and try again.';
   }

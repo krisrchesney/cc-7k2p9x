@@ -383,7 +383,7 @@ function renderInfo() {
   if (lab) {
     txt += `\n${LABEL_TEXT[lab.label]}`;
     if (lab.label !== 'best') {
-      txt += ` (cost ${lab.loss.toFixed(0)} win-chance points)`;
+      txt += lab.pawnsBehind ? ` (${lab.pawnsBehind.toFixed(1)} pawns behind the best move)` : ` (cost ${lab.loss.toFixed(0)} win-chance points)`;
       if (lab.engineBest) {
         try {
           const g0 = new Chess(state.fens[state.ply - 1]);
