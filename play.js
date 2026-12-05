@@ -517,6 +517,19 @@ async function userMove(from, to) {
         if (S.facts !== facts) return; // the move was taken back or a new one was played
         const alts = buildAlternatives({ prevFen, multi, color: m.color, playedUci: from + to + (m.promotion || '') });
         facts.alternatives = alts;
+        // The first search and this one can disagree on the top move. Show one answer everywhere: the top of this list.
+        const topLine = (multi || []).find((l) => l.best && l.best !== from + to + (m.promotion || ''));
+        if (topLine && alts[0] && facts.bestMove && alts[0].san !== facts.bestMove) {
+          const old = facts.bestMove;
+          facts.bestMove = alts[0].san;
+          facts.bestWhy = alts[0].reasons;
+          facts.bestLine = alts[0].line;
+          if (label) label.engineBest = topLine.best;
+          const fb = $('play-feedback');
+          if (fb.textContent.includes(`Better: ${old}.`)) fb.textContent = fb.textContent.replace(`Better: ${old}.`, `Better: ${alts[0].san}.`);
+          S.explain.text = templateExplanation(facts);
+          renderExplain();
+        }
         renderBetter(alts, facts);
         S.log.event('better', { ply: ply + 1, alts: alts.map((a) => ({ san: a.san, why: a.reasons.join(' and ') })) });
       }).catch(() => {});
