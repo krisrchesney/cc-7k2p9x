@@ -3,6 +3,7 @@
 import { Chess } from './vendor/chess.js';
 import { LessonBoard, animOf } from './lessonboard.js';
 import { cpOf } from './feedback.js';
+import { mountPuzzles } from './puzzles.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'chesscoach.midgame';
@@ -24,6 +25,7 @@ export async function initMidgame(opts = {}) {
   board = new LessonBoard($('mid-board'), onMove);
   renderLessons();
   renderDrills();
+  mountPuzzles($('mid-puzzles'), { groups: ['mid'], title: 'Tactics from real games', intro: 'Puzzles that came out of real games played on Lichess. Pick a theme, or mix them. The first move is the opponent\'s; then it is your turn.', getEngine });
   $('mid-hint').onclick = hint;
   $('mid-restart').onclick = () => { if (S.drill) open(S.drill.id); };
   $('mid-close').onclick = () => { $('mid-area').hidden = true; S.run++; };

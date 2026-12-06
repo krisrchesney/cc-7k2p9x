@@ -3,6 +3,7 @@
 import { Chess } from './vendor/chess.js';
 import { LessonBoard, animOf } from './lessonboard.js';
 import { cpOf } from './feedback.js';
+import { mountPuzzles } from './puzzles.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'chesscoach.finish';
@@ -24,6 +25,7 @@ export async function initFinish(opts = {}) {
   try { DATA = await (await fetch('data/finish.json')).json(); } catch { /* lists stay empty */ }
   board = new LessonBoard($('finish-board'), onMove);
   renderLists();
+  mountPuzzles($('finish-puzzles'), { groups: ['end', 'mate'], title: 'Endings and mates from real games', intro: 'Puzzles that came out of real games played on Lichess: mates in 1, 2 and 3, back-rank mates, promotion and pawn, rook, queen, bishop and knight endings.', getEngine });
   $('finish-hint').onclick = hint;
   $('finish-restart').onclick = () => { if (S.drill) open(S.kind, S.drill.id); };
   $('finish-back').onclick = takeBack;
