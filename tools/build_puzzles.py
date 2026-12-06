@@ -15,10 +15,10 @@ random.seed(7)
 THEMES = {
     'fork': ('mid', 'Forks', 40), 'pin': ('mid', 'Pins', 40), 'skewer': ('mid', 'Skewers', 25),
     'discoveredAttack': ('mid', 'Discovered attacks', 30), 'hangingPiece': ('mid', 'Free pieces', 40),
-    'trappedPiece': ('mid', 'Trapped pieces', 25), 'defensiveMove': ('mid', 'Defend', 30),
+    'trappedPiece': ('mid', 'Trapped pieces', 25), 'defensiveMove': ('mid', 'Defend', 60),
     'attraction': ('mid', 'Attraction', 20), 'deflection': ('mid', 'Deflection', 20),
     'quietMove': ('mid', 'Quiet moves', 20), 'sacrifice': ('mid', 'Sacrifices', 25),
-    'crushing': ('mid', 'Win it (crushing)', 35), 'advantage': ('mid', 'Keep the advantage', 35), 'equality': ('mid', 'Save the game', 30),
+    'crushing': ('mid', 'Win it (crushing)', 35), 'advantage': ('mid', 'Keep the advantage', 35), 'equality': ('mid', 'Save the game', 45),
     'backRankMate': ('mate', 'Back-rank mates', 30), 'mateIn1': ('mate', 'Mate in 1', 40), 'mateIn2': ('mate', 'Mate in 2', 40),
     'mateIn3': ('mate', 'Mate in 3', 25), 'smotheredMate': ('mate', 'Smothered mates', 15),
     'pawnEndgame': ('end', 'Pawn endings', 30), 'rookEndgame': ('end', 'Rook endings', 30), 'queenEndgame': ('end', 'Queen endings', 25),

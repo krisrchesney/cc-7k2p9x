@@ -51,9 +51,9 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 // mount(container, { groups: ['mid'], title, intro, getEngine })
 export async function mountPuzzles(container, opts) {
   const data = await loadData();
-  const groups = opts.groups;
-  const themes = Object.entries(data.themes).filter(([, t]) => groups.includes(t.group));
-  const S = { list: [], i: -1, game: null, p: null, idx: 0, side: 'w', tries: 0, hintLevel: 0, busy: false, done: false, run: 0, last: null };
+  const groups = opts.groups || [];
+  const themes = Object.entries(data.themes).filter(([k, t]) => (opts.themes ? opts.themes.includes(k) : groups.includes(t.group)));
+  const S = { list: [], i: -1, game: null, p: null, idx: 0, side: 'w', tries: 0, hintLevel: 0, busy: false, done: false, run: 0, last: null, phase: 'solve', threat: null, nullFen: null };
 
   container.innerHTML = '';
   const wrap = el('section', 'puzzles');
@@ -67,13 +67,16 @@ export async function mountPuzzles(container, opts) {
   const count = el('span', 'note small');
   bar.append(sel, next, count);
   wrap.appendChild(bar);
+  const weak = el('div', 'note small weak');
+  wrap.appendChild(weak);
 
   const area = el('div', 'lesson-area puzzle-area');
   const bw = el('div', 'board-wrap'); const bd = el('div', 'board'); bd.setAttribute('aria-label', 'Chess board'); bw.appendChild(bd);
   const ctl = el('div', 'controls');
-  const hintB = el('button', '', '💡 Hint'); const showB = el('button', '', 'Show answer'); const skipB = el('button', '', 'Skip');
-  for (const b of [hintB, showB, skipB]) b.type = 'button';
-  ctl.append(hintB, showB, skipB);
+  const hintB = el('button', '', '💡 Hint'); const showB = el('button', '', 'Show answer'); const skipB = el('button', '', 'Skip'); const threatB = el('button', '', "I don't see a threat");
+  for (const b of [hintB, showB, skipB, threatB]) b.type = 'button';
+  threatB.hidden = true;
+  ctl.append(threatB, hintB, showB, skipB);
   const panel = el('div', 'panel');
   const title = el('div', 'status'); const prompt = el('div', 'book'); const msg = el('div', 'feedback'); const hintBox = el('div', 'hintbox'); const why = el('div', 'explain');
   panel.append(title, prompt, msg, hintBox, why);
@@ -83,7 +86,11 @@ export async function mountPuzzles(container, opts) {
 
   const board = new LessonBoard(bd, onMove);
   const flipped = () => S.side === 'b';
-  const draw = (m) => board.show({ fen: S.game.fen(), side: S.done || S.busy ? null : S.side, flipped: flipped(), last: S.last, hint: S.hintLevel === 3 ? S.hintSq : S.hintLevel === 2 ? [S.hintSq[0]] : null, anim: animOf(m) });
+  const draw = (m) => S.phase === 'threat' ? drawThreat() : board.show({ fen: S.game.fen(), side: S.done || S.busy ? null : S.side, flipped: flipped(), last: S.last, hint: S.hintLevel === 3 ? S.hintSq : S.hintLevel === 2 ? [S.hintSq[0]] : null, anim: animOf(m) });
+
+  function drawThreat() {
+    board.show({ fen: S.nullFen, side: S.busy ? null : (S.side === 'w' ? 'b' : 'w'), flipped: flipped(), last: S.last });
+  }
 
   function buildList() {
     const p = prog();
@@ -96,6 +103,7 @@ export async function mountPuzzles(container, opts) {
     S.list = pool; S.i = -1;
     const solved = pool.filter((x) => p[x.id] && p[x.id].ok).length;
     count.textContent = `${solved} of ${pool.length} solved`;
+    showWeak();
   }
 
   function start(i) {
@@ -103,7 +111,7 @@ export async function mountPuzzles(container, opts) {
     S.i = i; S.p = S.list[i];
     if (!S.p) { msg.textContent = 'No puzzles here.'; return; }
     S.game = new Chess(S.p.fen); S.idx = 0; S.tries = 0; S.hintLevel = 0; S.hintSq = null; S.done = false; S.busy = true; S.last = null;
-    hintBox.textContent = ''; why.textContent = '';
+    hintBox.textContent = ''; why.textContent = ''; S.phase = 'solve'; threatB.hidden = true;
     const t = data.themes[S.p.theme];
     title.textContent = `${t.name} · rated ${S.p.rating}`;
     msg.textContent = 'Watch their move…';
@@ -114,10 +122,83 @@ export async function mountPuzzles(container, opts) {
       if (my !== S.run) return;
       playUci(S.p.moves.split(' ')[0]);
       S.idx = 1; S.side = S.game.turn(); S.busy = false;
-      prompt.textContent = `${S.side === 'w' ? 'White' : 'Black'} to move. Find the best move${S.p.moves.split(' ').length > 3 ? 's' : ''}.`;
-      msg.textContent = 'Your move. Do the 3-second check: checks, captures, threats.';
-      draw();
+      if (opts.threatFirst && opts.getEngine && opts.getEngine()) {
+        if (!S.game.inCheck()) return enterThreat(my);
+        return noThreat();
+      }
+      enterSolve('');
     }, 700);
+  }
+
+  function enterSolve(note) {
+    S.phase = 'solve'; threatB.hidden = true; S.busy = false;
+    prompt.textContent = `${S.side === 'w' ? 'White' : 'Black'} to move. Find the best move${S.p.moves.split(' ').length > 3 ? 's' : ''}.`;
+    msg.textContent = (note ? note + ' ' : '') + 'Your move. Do the 3-second check: checks, captures, threats.';
+    draw();
+  }
+
+  // Step 1 of a threat puzzle: pretend it is their turn again. What would they play? That is what they threaten.
+  async function enterThreat(my) {
+    S.phase = 'threat'; S.busy = true; threatB.hidden = false;
+    const parts = S.game.fen().split(' '); parts[1] = parts[1] === 'w' ? 'b' : 'w'; parts[3] = '-';
+    S.nullFen = parts.join(' ');
+    msg.textContent = 'Thinking about their threat…'; draw();
+    let lines = null;
+    try { lines = await opts.getEngine().analyseMulti(S.nullFen, 12, 3); } catch { /* skip the step */ }
+    if (my !== S.run) return;
+    if (!lines || !lines.length || lines.some((l) => !l.best)) return noThreat();
+    // Only a forcing idea (a capture, a check or a mate) is a real threat worth asking about; a quiet move is not.
+    try {
+      const top = lines[0].best, g = new Chess(S.nullFen);
+      const m = g.move({ from: top.slice(0, 2), to: top.slice(2, 4), promotion: top[4] });
+      if (!m.captured && !g.inCheck()) return noThreat();
+    } catch { return noThreat(); }
+    S.threat = lines; S.busy = false;
+    prompt.textContent = `Step 1: if it were ${S.side === 'w' ? 'Black' : 'White'}'s turn again, what would they play? Click their piece, then the square it goes to. That is their threat.`;
+    msg.textContent = 'Pretend you passed. What is their best move?';
+    draw();
+  }
+
+  // This position has no forcing threat to find. In a threat-only trainer, move on to one that has (not forever).
+  function noThreat() {
+    S.hops = (S.hops || 0) + 1;
+    if (S.hops > 25) return enterSolve('');
+    const n = S.i + 1;
+    if (n >= S.list.length) return enterSolve('');
+    start(n);
+  }
+
+  const NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+  function describeThreat(uci) {
+    const g = new Chess(S.nullFen);
+    const m = g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    let t = m.san;
+    if (g.isCheckmate()) t += ', which would be checkmate';
+    else if (m.captured) t += `, taking your ${NAME[m.captured]}`;
+    else if (g.inCheck()) t += ', giving check';
+    return t;
+  }
+
+  function resolveThreat(ok, from, to) {
+    const top = S.threat[0];
+    const text = describeThreat(top.best);
+    const note = ok ? `Good eye: their idea is ${text}.` : `Their most dangerous idea was ${text}.`;
+    S.phase = 'solve'; threatB.hidden = true;
+    hintBox.textContent = '';
+    enterSolve(note + ' Step 2:');
+  }
+
+  function answerThreat(from, to) {
+    const g = new Chess(S.nullFen);
+    const cand = g.moves({ verbose: true }).find((x) => x.from === from && x.to === to);
+    if (!cand) return;
+    const sign = g.turn() === 'w' ? 1 : -1;
+    const sc = (l) => sign * (l.mate !== null && l.mate !== undefined ? (l.mate > 0 ? 100 : -100) : (l.cp ?? 0) / 100);
+    const cap = (v) => Math.max(-10, Math.min(10, v));
+    const top = S.threat[0];
+    const hit = S.threat.find((l) => l.best.slice(0, 4) === from + to);
+    const ok = !!hit && cap(sc(top)) - cap(sc(hit)) <= 1.0;
+    resolveThreat(ok, from, to);
   }
 
   function playUci(u) {
@@ -134,11 +215,13 @@ export async function mountPuzzles(container, opts) {
     why.textContent = (ok ? '' : 'The idea: ') + TIPS[S.p.theme];
     const p = prog();
     count.textContent = `${S.list.filter((x) => p[x.id] && p[x.id].ok).length} of ${S.list.length} solved`;
+    showWeak();
     draw();
   }
 
   function onMove(from, to) {
     if (S.done || S.busy) return;
+    if (S.phase === 'threat') return answerThreat(from, to);
     const moves = S.p.moves.split(' ');
     const want = moves[S.idx];
     const cand = S.game.moves({ verbose: true }).find((x) => x.from === from && x.to === to);
@@ -177,8 +260,10 @@ export async function mountPuzzles(container, opts) {
     draw();
   }
 
+  threatB.onclick = () => { if (S.phase === 'threat' && !S.busy) resolveThreat(false); };
   hintB.onclick = () => {
     if (S.done || S.busy || !S.p) return;
+    if (S.phase === 'threat') { hintBox.textContent = 'Hint: look for their checks and captures first. Which of your pieces could they attack or take?'; return; }
     const want = S.p.moves.split(' ')[S.idx];
     S.hintLevel = Math.min(3, S.hintLevel + 1);
     S.hintSq = [want.slice(0, 2), want.slice(2, 4)];
@@ -189,6 +274,7 @@ export async function mountPuzzles(container, opts) {
   };
   showB.onclick = () => {
     if (S.done || S.busy || !S.p) return;
+    if (S.phase === 'threat') { resolveThreat(false); return; }
     S.busy = true;
     const moves = S.p.moves.split(' ');
     const my = S.run;
@@ -201,10 +287,31 @@ export async function mountPuzzles(container, opts) {
     };
     step();
   };
+  function showWeak() {
+    const p = prog();
+    const rows = [];
+    for (const [k, t] of themes) {
+      const tried = data.puzzles.filter((x) => x.theme === k && p[x.id]);
+      if (tried.length < 3) continue;
+      const first = tried.filter((x) => p[x.id].ok && p[x.id].tries === 0).length;
+      rows.push({ k, name: t.name, tried: tried.length, first });
+    }
+    rows.sort((a, b) => a.first / a.tried - b.first / b.tried);
+    const bad = rows.filter((r) => r.first / r.tried < 0.6).slice(0, 3);
+    weak.textContent = '';
+    if (!bad.length) { weak.textContent = rows.length ? 'Your weakest themes show up here once you have a few misses.' : ''; return; }
+    weak.append('Needs work: ');
+    bad.forEach((r, i) => {
+      const b = el('button', 'linkbtn', `${r.name} (${r.first} of ${r.tried} first try)`); b.type = 'button';
+      b.onclick = () => { sel.value = r.k; buildList(); start(0); };
+      if (i) weak.append(' · ');
+      weak.appendChild(b);
+    });
+  }
   skipB.onclick = () => { if (S.p && !S.done) saveOne(S.p.id, { ok: false, tries: S.tries }); goNext(); };
   const goNext = () => { const n = S.i + 1; if (n >= S.list.length) { buildList(); start(0); } else start(n); };
-  next.onclick = goNext;
-  sel.onchange = () => { buildList(); start(0); };
+  next.onclick = () => { S.hops = 0; goNext(); };
+  sel.onchange = () => { S.hops = 0; buildList(); start(0); };
   buildList();
   if (S.list.length) {
     // show the first puzzle without scrolling the page

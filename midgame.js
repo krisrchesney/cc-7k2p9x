@@ -25,6 +25,7 @@ export async function initMidgame(opts = {}) {
   board = new LessonBoard($('mid-board'), onMove);
   renderLessons();
   renderDrills();
+  mountPuzzles($('mid-threats'), { themes: ['defensiveMove', 'equality'], threatFirst: true, title: 'Spot the threat, then answer it', intro: 'Most middlegame blunders are not hanging pieces: they miss what the opponent is about to do. Here you first say what they threaten, then find the move that deals with it.', getEngine });
   mountPuzzles($('mid-puzzles'), { groups: ['mid'], title: 'Tactics from real games', intro: 'Puzzles that came out of real games played on Lichess. Pick a theme, or mix them. The first move is the opponent\'s; then it is your turn.', getEngine });
   $('mid-hint').onclick = hint;
   $('mid-restart').onclick = () => { if (S.drill) open(S.drill.id); };

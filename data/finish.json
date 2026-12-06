@@ -47,6 +47,18 @@
     "Keep your king one row ahead of the pawn, and push the pawn only when it is safe.",
     "When you promote, you get a queen, so check that it does not stalemate them, then mate with the king's help."
    ]
+  },
+  {
+   "id": "lucena-play",
+   "title": "Win the Lucena rook ending",
+   "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+   "par": 20,
+   "goal": "Checkmate. A good target is 20 moves. Your pawn is on the 7th row, but their rook keeps checking.",
+   "tips": [
+    "Start with Rd1+ or Rc4. Your aim is a bridge: your rook on the fourth row so it can block their checks.",
+    "Step your king out of the corner when their rook cannot check you, then use your rook to block the check.",
+    "Once the pawn promotes, finish with the queen and rook: use the ladder idea."
+   ]
   }
  ],
  "save": [
