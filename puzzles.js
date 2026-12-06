@@ -32,7 +32,10 @@ const TIPS = {
   knightEndgame: 'Knights are slow. Count the moves to reach a square and keep the king close.',
   promotion: 'A pawn about to promote is worth a queen. Clear the way, or decide whether to promote to something else.',
   advancedPawn: 'A pawn far up the board ties their pieces down. Help it, or clear the way.',
-  zugzwang: 'Sometimes every move makes it worse. Find the move that leaves them with only bad choices.'
+  zugzwang: 'Sometimes every move makes it worse. Find the move that leaves them with only bad choices.',
+  crushing: 'You are winning. Find the move that wins material or the game, and check their reply before you play it.',
+  advantage: 'You can keep a clear edge. Find the move that keeps it without giving them counterplay.',
+  equality: 'You are worse, but there is a way out. Look for the move that holds the draw: a check, a trap, a stalemate or a perpetual.'
 };
 
 function loadData() {

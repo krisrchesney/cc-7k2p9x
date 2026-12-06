@@ -75,6 +75,19 @@
     "Step to the square directly in front of the pawn whenever you can.",
     "If you can win the pawn, take it: that is a draw at once."
    ]
+  },
+  {
+   "id": "philidor",
+   "title": "Rook ending: the Philidor draw",
+   "fen": "4k3/8/r7/3PK3/8/8/8/7R b - - 0 1",
+   "side": "b",
+   "par": 14,
+   "goal": "You are Black, a pawn down in a rook ending. Hold the draw for 14 moves.",
+   "tips": [
+    "Keep your rook on the sixth row (the row in front of their king). It stops their king from stepping forward.",
+    "Keep your king in front of the pawn, on the back row, and do not let their king pass.",
+    "When their pawn reaches the sixth row, move your rook to the far end and give checks from behind. It is a draw."
+   ]
   }
  ],
  "find": [
@@ -109,6 +122,17 @@
     "Kd6"
    ],
    "why": "Kd6 or Kf6 keeps your king in front of the pawn and heading to the 7th row. Stepping sideways to d5 or f5 lets their king back in front of the pawn: a draw."
+  },
+  {
+   "id": "lucena-bridge",
+   "title": "Build the bridge (Lucena)",
+   "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+   "prompt": "White to move. Your pawn is on the 7th row and your king is in front of it, but their rook keeps checking. How do you win?",
+   "accept": [
+    "Rc4",
+    "Rd1+"
+   ],
+   "why": "This is the Lucena position, the most important winning rook ending. Rc4 (or Rd1+ first) starts building a bridge: your rook goes to the fourth row, your king steps out, and the rook blocks the checks. It wins nearly every time."
   }
  ]
 }
