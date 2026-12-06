@@ -52,6 +52,11 @@
       "Qb7#"
      ]
     }
+   ],
+   "stages": [
+    "Box it in. Use the queen to take away rows and columns from their king, staying a knight's move away so it cannot capture the queen. Each queen move should leave their king fewer squares (the notes show the count).",
+    "Bring your king. The queen cannot mate alone, so walk your king toward theirs. Keep checking that their king always has a square to move to, or the game is a stalemate.",
+    "Finish. With their king on the edge and your king two squares from it, play the queen next to their king, protected by your king. That is checkmate."
    ]
   },
   {
@@ -132,6 +137,11 @@
       "Rc8#"
      ]
     }
+   ],
+   "stages": [
+    "Cut it off. Put your rook on a row or column so their king cannot cross it, and keep the rook where their king cannot attack it.",
+    "Walk your king up until the two kings face each other with one square between them. That is called the opposition.",
+    "Push it back. A rook check along the row forces their king back one row. Repeat until it is on the edge, then check again with your king beside it: checkmate."
    ]
   },
   {
@@ -184,6 +194,11 @@
       "Ra5#"
      ]
     }
+   ],
+   "stages": [
+    "Start the ladder. One rook gives check along a row and cuts their king off.",
+    "Climb. The other rook goes one row further and gives check. Their king is pushed back a row each time.",
+    "Mate. When their king reaches the edge, the last check is checkmate. Keep the rooks far from their king and on different rows."
    ]
   },
   {
@@ -225,6 +240,11 @@
       "Qg7#"
      ]
     }
+   ],
+   "stages": [
+    "Get in front. Walk your king to the square in front of your pawn, and a row ahead of it if you can. If their king is in front instead, the game is only a draw.",
+    "Push the pawn only when your king is ready to help. The pawn moves forward and your king steps with it.",
+    "Promote, then mate. When the pawn reaches the last row it becomes a queen. Then use the queen and king as in the queen-mate drill."
    ]
   },
   {

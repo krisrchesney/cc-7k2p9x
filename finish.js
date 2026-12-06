@@ -82,7 +82,7 @@ function open(kind, id) {
   $('finish-goal').textContent = d.goal || d.prompt;
   $('finish-hintbox').textContent = '';
   $('finish-msg').textContent = kind === 'find' ? 'Click the piece you want to move, then its square.' : kind === 'save' ? 'Make your move. The engine plays the attacker.' : 'Your move. The engine defends as well as it can.';
-  $('finish-tips').textContent = (d.tips || []).map((t, i) => `${i + 1}. ${t}`).join('\n');
+  $('finish-tips').textContent = d.stages ? 'The method in 3 stages:\n' + d.stages.map((t, i) => `${i + 1}. ${t}`).join('\n') : (d.tips || []).map((t, i) => `${i + 1}. ${t}`).join('\n');
   $('finish-back').hidden = kind === 'find';
   renderExampleButtons(d);
   $('finish-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
