@@ -2,14 +2,14 @@
 // internet (installed to the home screen or just reopened in the browser). While online it stays network first, so
 // updates show up; if the network is slow or gone it uses the saved copy.
 // When you add or rename a file, add it to FILES and change CACHE (tools/check_precache.py checks the list).
-const CACHE = 'chess-coach-v9';
+const CACHE = 'chess-coach-v10';
 const FILES = [
   './', 'index.html', 'style.css', 'gate.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'alternatives.js', 'app.js', 'ask.js', 'board.js', 'book.js', 'calm.js', 'coach.js', 'drill.js', 'engine.js', 'explain.js',
   'feedback.js', 'gamelog.js', 'notation.js', 'openings.js', 'patterns.js', 'play.js', 'profile.js', 'progress.js',
-  'repertoire.js', 'srs.js',
+  'repertoire.js', 'srs.js', 'lessonboard.js', 'traps.js',
   'vendor/chess.js', 'vendor/stockfish-19-lite-single.js', 'vendor/stockfish-19-lite-single.wasm',
-  'data/a.txt', 'data/b.txt', 'data/c.txt', 'data/d.txt', 'data/e.txt',
+  'data/traps.json', 'data/a.txt', 'data/b.txt', 'data/c.txt', 'data/d.txt', 'data/e.txt',
   'data/openings-human/b0.json', 'data/openings-human/b1.json', 'data/openings-human/b2.json', 'data/openings-human/b3.json',
   'data/openings-human/b4.json', 'data/openings-human/b5.json', 'data/openings-human/b6.json', 'data/openings-human/b7.json',
 ];

@@ -199,6 +199,11 @@
     <p id="mode-note" class="note small">The opponent always plays the same main line. Learn the moves first.</p>
     <div id="rep-due" class="due" hidden></div>
     <div id="rep-grid"></div>
+    <div id="traps-section">
+      <h3 class="rep-head">Traps to watch out for</h3>
+      <p class="note small">Short tricks that win games fast. Each one shows how it works, then tests you from both sides: spot it when it is aimed at you, and set it when you are the one setting it.</p>
+      <div id="trap-grid" class="rep-grid"></div>
+    </div>
     <details class="allopen">
       <summary>Browse all named openings (3,800+ from the Lichess list)</summary>
       <div class="row">
@@ -211,6 +216,26 @@
         <button id="drill-start">Start practice</button>
       </div>
     </details>
+  </section>
+  <section id="trap-area" class="lesson-area" hidden>
+    <div class="board-wrap"><div id="trap-board" class="board" aria-label="Chess board"></div></div>
+    <div class="controls">
+      <button id="trap-back">← Back</button>
+      <button id="trap-next" class="primary">Next →</button>
+      <button id="trap-hint">💡 Hint</button>
+      <button id="trap-restart">↻ Restart</button>
+      <button id="trap-close">Close</button>
+    </div>
+    <div class="panel">
+      <div id="trap-title" class="status"></div>
+      <div class="seg" id="trap-modes" role="group" aria-label="How to practise">
+        <button data-v="watch" class="on">Watch it</button><button data-v="spot">Spot it</button><button data-v="set">Set it</button>
+      </div>
+      <div id="trap-progress" class="book"></div>
+      <div id="trap-msg" class="feedback"></div>
+      <div id="trap-hintbox" class="hintbox"></div>
+      <div id="trap-notes" class="explain" aria-live="polite"></div>
+    </div>
   </section>
   <section id="drill-area" hidden>
     <div class="board-wrap"><div id="drill-board" class="board" aria-label="Chess board"></div></div>

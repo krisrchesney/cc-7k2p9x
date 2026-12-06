@@ -462,3 +462,14 @@ body.locked > header, body.locked > nav, body.locked > main { display: none; }
 .info-table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: .85rem; }
 .info-table th, .info-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
 .info-table th { color: var(--muted); font-weight: 600; }
+
+/* Lesson tabs (Traps, Finish, Midgame) share the opening-practice layout */
+.lesson-area { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 14px 28px; align-items: start; }
+.lesson-area .controls { grid-column: 1; display: flex; gap: 8px; flex-wrap: wrap; }
+.lesson-area .explain:empty { display: none; }
+#traps-section { margin: 18px 0; }
+@media (max-width: 760px) {
+  .lesson-area { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 10px; }
+  .lesson-area .board { --sq: min(66px, calc((100vw - 32px - 16px - 4px) / 8)); }
+  .lesson-area .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+}

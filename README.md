@@ -5,6 +5,7 @@ A chess teaching app that runs entirely in the browser. Play bots from beginner 
 ## What it does
 
 - **Play a bot** at eight levels, from Beginner to Maximum, using Stockfish compiled to WebAssembly. The weaker levels are fitted to how real Lichess players of that rating play: believable slips, free captures taken, and openings chosen the way real players choose them.
+- **Opening traps** (Openings tab): eight classic traps, each with a step-by-step explanation, a "spot it" test from the victim's side and a "set it" test from the trapper's side. Every line is checked for legality, and the key claims were checked with the engine.
 - **Move feedback**: every move you make is labeled best, good, inaccuracy, mistake or blunder, based on how far it is from the best move available at that moment, in pawns (best: the top move or within 0.1, good: within 0.7, inaccuracy: within 1.3, mistake: within 2.5, otherwise blunder). If you are still about 5 pawns or more ahead after a move, it is Good however far it is from the best, because the win is not in doubt. A slower way to a forced mate is Good, not Best.
 - **Explanations**: for mistakes it lists exact facts (a piece left hanging, the opponent's best reply, material lost, what the engine wanted).
 - **Hints**: a nudge first, then the exact move. **Take-back** to retry a move.

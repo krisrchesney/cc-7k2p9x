@@ -1,0 +1,327 @@
+[
+ {
+  "id": "scholars-mate",
+  "name": "Scholar's Mate",
+  "opening": "Open Game (1.e4 e5)",
+  "level": "beginner",
+  "victim": "b",
+  "moves": [
+   "e4",
+   "e5",
+   "Qh5",
+   "Nc6",
+   "Bc4",
+   "Nf6",
+   "Qxf7#"
+  ],
+  "trigger": 5,
+  "intro": "The fastest trap most beginners meet. White's queen and bishop both aim at f7, the weakest square in Black's camp, because only the king guards it.",
+  "notes": {
+   "2": "The queen comes out early. Hold on: this is a plan, not a mistake. It heads for f7.",
+   "4": "Now the queen and the bishop both attack f7. Black must guard it, or the game ends.",
+   "5": "Black develops a knight and attacks the queen, which looks natural. But it does nothing for f7.",
+   "6": "Checkmate. The queen takes f7 and the bishop protects it, so the king cannot capture. It has nowhere to run."
+  },
+  "spot": "Black to move. White's queen and bishop are both pointing at one square. Which?",
+  "safe": [
+   "Nh6",
+   "g6",
+   "Qe7"
+  ],
+  "avoid": "Guard f7 and kick the queen at the same time: ...g6 attacks the queen, ...Nh6 or ...Qe7 guard f7 directly. Then develop your pieces and the queen has wasted time.",
+  "lesson": "Before every move, count how many of their pieces attack your weakest square, and how many of yours guard it.",
+  "result": "Checkmate in 4 moves"
+ },
+ {
+  "id": "fools-mate",
+  "name": "Fool's Mate",
+  "opening": "Bird-style (1.f3)",
+  "level": "beginner",
+  "victim": "w",
+  "moves": [
+   "f3",
+   "e5",
+   "g4",
+   "Qh4#"
+  ],
+  "trigger": 2,
+  "intro": "The fastest possible checkmate: two moves. It only happens when White moves both pawns that guard the king's diagonal.",
+  "notes": {
+   "0": "f3 does nothing for development and opens the line from e1 towards h4.",
+   "1": "Black takes space in the centre, which also opens the queen's way to the h4 square.",
+   "2": "g4 finishes opening the diagonal. White's own pawns have left the king with no cover.",
+   "3": "Checkmate. Nothing can block on f2 or g3, no piece can take the queen, and the king's escape squares are filled with its own pieces."
+  },
+  "spot": "White to move. Black's queen is looking at the diagonal to your king. Do not open it.",
+  "safe": [
+   "e4",
+   "d4",
+   "Nc3",
+   "c4"
+  ],
+  "avoid": "Never push the pawns in front of your own king without a reason. e4 and d4 open lines for your own pieces instead.",
+  "lesson": "Pawns near your king are its shield. Each move of one needs a reason.",
+  "result": "Checkmate in 2 moves"
+ },
+ {
+  "id": "legals-mate",
+  "name": "Légal's Mate",
+  "opening": "Italian Game",
+  "level": "beginner",
+  "victim": "b",
+  "moves": [
+   "e4",
+   "e5",
+   "Nf3",
+   "d6",
+   "Bc4",
+   "Bg4",
+   "Nc3",
+   "g6",
+   "Nxe5",
+   "Bxd1",
+   "Bxf7+",
+   "Ke7",
+   "Nd5#"
+  ],
+  "trigger": 9,
+  "intro": "A queen sacrifice that ends in checkmate with three minor pieces. White gives the queen away on purpose, and Black is too greedy to refuse.",
+  "notes": {
+   "5": "The bishop pins the knight on f3 to White's queen. It looks like pressure.",
+   "7": "g6 is the slip: it leaves the e5 pawn guarded only by a pawn and lets White open a surprise.",
+   "8": "Nxe5! The knight takes a pawn and steps away from the pin. Black's bishop can now take the queen. This is bait.",
+   "9": "Black takes the queen. It wins the most material, but White now has a forced mate.",
+   "10": "Bxf7+ is check. Black must answer it.",
+   "11": "The king has only one square: e7.",
+   "12": "Nd5 is checkmate. The knight on d5, the knight on e5 and the bishop on f7 cover every escape square."
+  },
+  "spot": "Black to move. White just left the queen on d1 for you to take. Free queens are rare: before you take it, check every check White has.",
+  "safe": [
+   "dxe5"
+  ],
+  "avoid": "The slip was ...g6 earlier; ...Nc6 or ...Nf6 were safe. Now the only way out is ...dxe5. After Qxg4 you are a pawn down, which is much better than being checkmated. When a queen is offered for free, look at every check first.",
+  "lesson": "A free piece is a question, not a gift. Ask: what can they do with the move I give them?",
+  "result": "Checkmate in 7 moves (after White gives up the queen)"
+ },
+ {
+  "id": "blackburne-shilling",
+  "name": "Blackburne Shilling Gambit",
+  "opening": "Italian Game",
+  "level": "beginner",
+  "victim": "w",
+  "moves": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nc6",
+   "Bc4",
+   "Nd4",
+   "Nxe5",
+   "Qg5",
+   "Nxf7",
+   "Qxg2",
+   "Rf1",
+   "Qxe4+",
+   "Be2",
+   "Nf3#"
+  ],
+  "trigger": 8,
+  "intro": "Black leaves a pawn on e5 hanging and a knight on d4 where it can be taken. White's greedy captures walk into a forced mate.",
+  "notes": {
+   "5": "Nd4 looks careless: the knight attacks White's knight on f3 and can be traded off. Black wants White to take on e5.",
+   "6": "Nxe5 takes a free pawn. It looks great, and it is allowed.",
+   "7": "Qg5! The queen attacks the knight on e5 AND the pawn on g2 and aims at the e4 pawn too.",
+   "8": "Nxf7?? takes a second pawn and forks the queen and rook, but ignores Black's threats.",
+   "9": "Qxg2 takes the pawn and attacks the rook on h1.",
+   "10": "Rf1 saves the rook. White thinks everything is covered.",
+   "11": "Qxe4+ is check. The queen takes the e4 pawn with check.",
+   "12": "White has to block with the bishop. Nothing else works.",
+   "13": "Nf3# is checkmate. The bishop on e2 is pinned by the queen on e4, so it cannot take the knight, and the king has no free square."
+  },
+  "spot": "White to move. Black has offered you pawns. Look at what Black's queen is attacking before you take.",
+  "safe": [
+   "Bxf7+"
+  ],
+  "avoid": "After ...Qg5, take the check first with Bxf7+ and the king has to move (Kd8). Or simply do not take the extra pawn: finishing your development is safer.",
+  "lesson": "If your opponent lets you take pawns, ask why. Count their threats before you count your gains.",
+  "result": "Checkmate in 7 moves"
+ },
+ {
+  "id": "petroff-trap",
+  "name": "Petroff Queen Trap",
+  "opening": "Petroff Defence",
+  "level": "improving",
+  "victim": "b",
+  "moves": [
+   "e4",
+   "e5",
+   "Nf3",
+   "Nf6",
+   "Nxe5",
+   "Nxe4",
+   "Qe2",
+   "Nf6",
+   "Nc6+",
+   "Be7",
+   "Nxd8"
+  ],
+  "trigger": 7,
+  "intro": "After White takes the e5 pawn, Black takes back on e4 and the queen comes to e2. If Black now retreats the knight, a discovered check wins the queen.",
+  "notes": {
+   "4": "Nxe5 takes the pawn. Black is happy to take back on e4.",
+   "5": "Nxe4 wins the pawn back. It looks like a fair trade.",
+   "6": "Qe2 attacks the knight on e4. Notice White's queen is now on the same file as Black's king.",
+   "7": "Nf6?? Black retreats the knight, back to where it began. The e-file is now open between the queen and the king.",
+   "8": "Nc6+! The knight jumps away with a discovered check from the queen, and it also attacks Black's queen.",
+   "9": "Black must stop the check: bishop to e7 or the queen to e7.",
+   "10": "Nxd8: White captures Black's queen. Black can take the knight back, but has lost a queen for a knight."
+  },
+  "spot": "Black to move. Your knight on e4 is attacked. Where you move matters because of the file between the queens and kings.",
+  "safe": [
+   "Qe7",
+   "d5"
+  ],
+  "avoid": "Play ...Qe7 (offer the queen trade) or ...d5 (kick the knight). Do not move the knight back to f6 while the e-file is open.",
+  "lesson": "Before retreating, look at what the piece was blocking. A piece in front of your king is also a shield.",
+  "result": "White wins the queen for a knight"
+ },
+ {
+  "id": "elephant-trap",
+  "name": "Elephant Trap",
+  "opening": "Queen's Gambit Declined",
+  "level": "improving",
+  "victim": "w",
+  "moves": [
+   "d4",
+   "d5",
+   "c4",
+   "e6",
+   "Nc3",
+   "Nf6",
+   "Bg5",
+   "Nbd7",
+   "cxd5",
+   "exd5",
+   "Nxd5",
+   "Nxd5",
+   "Bxd8",
+   "Bb4+",
+   "Qd2",
+   "Bxd2+",
+   "Kxd2",
+   "Kxd8"
+  ],
+  "trigger": 10,
+  "intro": "White sees a pawn on d5 that looks free, and a bishop that can take the queen. Black has a check in between.",
+  "notes": {
+   "8": "cxd5 exd5 leaves a pawn on d5 that seems to be guarded only by the knight and queen.",
+   "9": "Black recaptures. The d5 pawn now looks like it can be won.",
+   "10": "Nxd5?? grabs the pawn. White also sees that Black's knight on f6 is pinned to the queen by the bishop on g5.",
+   "11": "Nxd5 takes back, so the pin is gone. White's bishop can now take the queen.",
+   "12": "Bxd8: White takes the queen. But it is Black's move, and White's king is exposed.",
+   "13": "Bb4+! Check, before Black recaptures. White must deal with it first.",
+   "14": "Qd2 is the only way to stop the check except Nd2 or Kd1.",
+   "15": "Bxd2+ takes the new queen with check.",
+   "16": "Kxd2 retakes.",
+   "17": "Kxd8: Black takes White's bishop. White spent a knight, a queen and a bishop for a queen and a knight: Black is a piece up."
+  },
+  "spot": "White to move. d5 looks like a free pawn, and a knight sits on f6 pinned to the queen. What can go wrong if you grab?",
+  "safe": [
+   "e3",
+   "Nf3",
+   "Bxf6"
+  ],
+  "avoid": "Do not take on d5. Develop with e3 or Nf3, or trade with Bxf6, and keep the queen's pin for later.",
+  "lesson": "When you win a queen, check what the other side can do with their move before recapture: forcing moves like checks come first.",
+  "result": "Black wins a piece"
+ },
+ {
+  "id": "kieninger-trap",
+  "name": "Kieninger Trap (Budapest Gambit)",
+  "opening": "Budapest Gambit",
+  "level": "improving",
+  "victim": "w",
+  "moves": [
+   "d4",
+   "Nf6",
+   "c4",
+   "e5",
+   "dxe5",
+   "Ng4",
+   "Bf4",
+   "Nc6",
+   "Nf3",
+   "Bb4+",
+   "Nbd2",
+   "Qe7",
+   "a3",
+   "Ngxe5",
+   "axb4",
+   "Nd3#"
+  ],
+  "trigger": 14,
+  "intro": "Black gives a pawn in the Budapest Gambit and gets quick play with the pieces. If White grabs the bishop, a knight delivers a mating blow.",
+  "notes": {
+   "3": "Black offers a pawn, the Budapest Gambit. Black wants fast activity for the pawn.",
+   "9": "Bb4+ is a check that forces White to block and develop awkwardly.",
+   "10": "Nbd2 blocks, leaving the d-file and the e1 square tight.",
+   "11": "Qe7 guards the knight on g4 and lines up on the e-file, where White's king and e2 pawn sit.",
+   "12": "a3 attacks the bishop on b4. It is a normal-looking move.",
+   "13": "Ngxe5! The knight takes the pawn. Now Black threatens Nd3, and the queen on e7 pins White's e2 pawn so it could not take that knight.",
+   "14": "axb4?? wins a bishop, and White thinks it is a clean piece up. It walks into a mate.",
+   "15": "Nd3 is checkmate. The queen on e7 pins the e2 pawn to the king, so nothing can capture the knight, and the king's other squares are filled by its own pieces."
+  },
+  "spot": "White to move. You can win a bishop with axb4, but look at Black's queen and knights first. Where can your king go?",
+  "safe": [
+   "Nxe5",
+   "Bxe5",
+   "Qc2",
+   "e3"
+  ],
+  "avoid": "Take the knight first (Nxe5 or Bxe5), or play Qc2 or e3 to free your king. The bishop on b4 will not run away.",
+  "lesson": "Winning a piece is not worth it if your king can be mated. Count the king's escape squares first.",
+  "result": "Checkmate in 8 moves"
+ },
+ {
+  "id": "dutch-qh5",
+  "name": "Dutch Defence Qh5 Mate",
+  "opening": "Dutch Defence",
+  "level": "improving",
+  "victim": "b",
+  "moves": [
+   "d4",
+   "f5",
+   "Bg5",
+   "h6",
+   "Bh4",
+   "g5",
+   "Bg3",
+   "f4",
+   "e3",
+   "fxg3",
+   "Qh5#"
+  ],
+  "trigger": 7,
+  "intro": "Black pushes pawns to chase White's bishop, but the pawns leave Black's own king with no cover on the h5-e8 diagonal.",
+  "notes": {
+   "1": "The Dutch Defence: Black takes control of e4 with the f-pawn.",
+   "2": "The bishop pins the knight and attacks f6.",
+   "3": "h6 attacks the bishop.",
+   "5": "g5 attacks the bishop again, and weakens the king's diagonal.",
+   "7": "f4 attacks the bishop a third time and looks like it wins a piece. But Black's own pawns have left the diagonal to the king open.",
+   "8": "e3 opens the queen's road to h5. White now threatens Qh5, checkmate. The bishop on g3 is still attacked, but White leaves it.",
+   "9": "fxg3?? takes the bishop but ignores the threat.",
+   "10": "Qh5 is checkmate. The f7 and g6 squares are empty, the king cannot go anywhere and nothing can block."
+  },
+  "spot": "Black to move. Chasing the bishop with ...f4 looks like it wins a piece. First check the long diagonal to your own king.",
+  "safe": [
+   "Nf6",
+   "d6",
+   "Bg7",
+   "e6"
+  ],
+  "avoid": "Do not chase the bishop with every pawn. Develop with ...Nf6 or ...d6 and keep your king covered; the bishop is not worth the pawns.",
+  "lesson": "Every pawn you push in front of your king is a pawn you cannot get back. Check the diagonals to your king before you chase a piece.",
+  "result": "Checkmate in 6 moves"
+ }
+]

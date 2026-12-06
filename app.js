@@ -2,6 +2,7 @@
 import { Engine, scoreToPawns, formatScore } from './engine.js?v=4';
 import { initPlay, startFromMoves, LEVELS } from './play.js';
 import { initDrill } from './drill.js';
+import { initTraps } from './traps.js';
 import { explainPreferred, describeMove } from './alternatives.js';
 import { loadOpenings, openingPath, lookup, bookMoves } from './openings.js';
 import { sanMeaning } from './notation.js';
@@ -609,6 +610,7 @@ initDrill({
   // After an opening practice ends, carry on from that position in a normal game against the bot.
   onPlayOn: (moves, color) => { showTab('play'); startFromMoves(moves, color); },
 });
+initTraps({ getEngine: () => engine });
 initProgress();
 initProfile();
 initPlay({
