@@ -10,18 +10,128 @@
     "Use the queen to shrink the box around their king. Put it a knight's move away so the king cannot touch it.",
     "The queen cannot mate alone. Walk your king up beside it.",
     "Before each queen move ask: does their king still have a square? If it has none and it is not in check, the game is a draw by stalemate."
+   ],
+   "examples": [
+    {
+     "title": "Example 1",
+     "fen": "8/8/8/3k4/8/8/8/Q3K3 w - - 0 1",
+     "moves": [
+      "Qf6",
+      "Kc5",
+      "Qe6",
+      "Kb4",
+      "Kd2",
+      "Kb5",
+      "Qd6",
+      "Ka5",
+      "Kd3",
+      "Ka4",
+      "Kc4",
+      "Ka5",
+      "Qh6",
+      "Ka4",
+      "Qa6#"
+     ]
+    },
+    {
+     "title": "Example 2",
+     "fen": "k7/8/8/8/8/8/8/3QK3 w - - 0 1",
+     "moves": [
+      "Qd7",
+      "Kb8",
+      "Kd2",
+      "Ka8",
+      "Kd3",
+      "Kb8",
+      "Kd4",
+      "Ka8",
+      "Kc5",
+      "Kb8",
+      "Kc6",
+      "Ka8",
+      "Qb7#"
+     ]
+    }
    ]
   },
   {
    "id": "kr-mate",
    "title": "King and rook against king",
    "fen": "8/8/8/3k4/8/8/8/R3K3 w - - 0 1",
-   "par": 18,
-   "goal": "Checkmate. A good target is 18 moves.",
+   "par": 16,
+   "goal": "Checkmate. A good target is 16 moves.",
    "tips": [
     "Use the rook to cut the king off along a row, then walk your king up to face theirs with one square between (the opposition).",
     "When the kings face each other, a rook check on the edge pushes them back one row. Repeat until the edge, then mate.",
     "Keep the rook a safe distance from their king so it cannot take it."
+   ],
+   "examples": [
+    {
+     "title": "Example 1",
+     "fen": "8/8/8/3k4/8/8/8/R3K3 w - - 0 1",
+     "moves": [
+      "Kd2",
+      "Ke4",
+      "Ra5",
+      "Kd4",
+      "Rh5",
+      "Ke4",
+      "Kc3",
+      "Ke3",
+      "Rh4",
+      "Ke2",
+      "Rh3",
+      "Kf2",
+      "Kd2",
+      "Kg2",
+      "Rb3",
+      "Kf2",
+      "Ra3",
+      "Kg1",
+      "Ke2",
+      "Kg2",
+      "Rb3",
+      "Kg1",
+      "Kf3",
+      "Kh1",
+      "Kg3",
+      "Kg1",
+      "Rb1#"
+     ]
+    },
+    {
+     "title": "Example 2",
+     "fen": "8/8/8/8/2k5/8/8/R3K3 w - - 0 1",
+     "moves": [
+      "Rd1",
+      "Kc3",
+      "Ke2",
+      "Kc4",
+      "Ke3",
+      "Kc5",
+      "Ke4",
+      "Kc6",
+      "Ke5",
+      "Kb5",
+      "Kd5",
+      "Kb6",
+      "Rc1",
+      "Kb7",
+      "Kc5",
+      "Kc8",
+      "Rd1",
+      "Kc7",
+      "Kb5",
+      "Kb7",
+      "Rc1",
+      "Ka7",
+      "Kc6",
+      "Kb8",
+      "Kb6",
+      "Ka8",
+      "Rc8#"
+     ]
+    }
    ]
   },
   {
@@ -34,6 +144,46 @@
     "The ladder: one rook checks along a row, the other goes one row further on and checks. Their king runs out of rows.",
     "Keep the rooks far apart and on different rows so the king cannot attack one.",
     "No king walk is needed. The rooks do all the work."
+   ],
+   "examples": [
+    {
+     "title": "Example 1",
+     "fen": "8/8/4k3/8/8/8/8/R3K2R w - - 0 1",
+     "moves": [
+      "Ke2",
+      "Ke5",
+      "Rhd1",
+      "Kf5",
+      "Kf3",
+      "Kf6",
+      "Ra7",
+      "Kg5",
+      "Ra6",
+      "Kh4",
+      "Rd5",
+      "Kh3",
+      "Rh5#"
+     ]
+    },
+    {
+     "title": "Example 2",
+     "fen": "8/8/3k4/8/8/8/8/R3K2R w - - 0 1",
+     "moves": [
+      "Kd2",
+      "Ke6",
+      "Ke3",
+      "Kd5",
+      "Ra6",
+      "Kc4",
+      "Rh5",
+      "Kb3",
+      "Rb6+",
+      "Ka4",
+      "Rhb5",
+      "Ka3",
+      "Ra5#"
+     ]
+    }
    ]
   },
   {
@@ -46,6 +196,35 @@
     "Your king goes in front of the pawn. If their king stands in front of your pawn instead, the game is only a draw.",
     "Keep your king one row ahead of the pawn, and push the pawn only when it is safe.",
     "When you promote, you get a queen, so check that it does not stalemate them, then mate with the king's help."
+   ],
+   "examples": [
+    {
+     "title": "Example 1",
+     "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+     "moves": [
+      "Kd6",
+      "Kf7",
+      "e6+",
+      "Kf6",
+      "e7",
+      "Kf7",
+      "Kd7",
+      "Kf6",
+      "e8=Q",
+      "Kg5",
+      "Qe4",
+      "Kf6",
+      "Qd5",
+      "Kg7",
+      "Ke6",
+      "Kh7",
+      "Qg5",
+      "Kh8",
+      "Kf6",
+      "Kh7",
+      "Qg7#"
+     ]
+    }
    ]
   },
   {

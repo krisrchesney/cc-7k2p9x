@@ -13,6 +13,7 @@ const BOT = { movetime: 250 };
 let DATA = { win: [], save: [], find: [] };
 let getEngine = () => null;
 let board = null;
+const W = { ex: null, i: 0, playing: false, timer: null, n: 0 }; // the worked example being shown
 const S = { att: null, drill: null, kind: null, game: null, side: 'w', userMoves: 0, hints: 0, hintLevel: 0, hintSq: null, busy: false, done: false, run: 0, last: null, timer: null, startFen: null };
 
 function loadProg() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }
@@ -28,9 +29,13 @@ export async function initFinish(opts = {}) {
   renderLists();
   mountPuzzles($('finish-puzzles'), { groups: ['end', 'mate'], title: 'Endings and mates from real games', intro: 'Puzzles that came out of real games played on Lichess: mates in 1, 2 and 3, back-rank mates, promotion and pawn, rook, queen, bishop and knight endings.', getEngine });
   $('finish-hint').onclick = hint;
+  $('fw-back').onclick = () => { pauseExample(); stepExample(-1); };
+  $('fw-next').onclick = () => { pauseExample(); stepExample(1); };
+  $('fw-play').onclick = () => { if (W.playing) pauseExample(); else { if (W.i >= W.ex.moves.length) return; W.playing = true; $('fw-play').textContent = '⏸ Pause'; autoStep(); } };
+  $('fw-try').onclick = () => { if (S.drill) open(S.kind, S.drill.id); };
   $('finish-restart').onclick = () => { if (S.drill) open(S.kind, S.drill.id); };
   $('finish-back').onclick = takeBack;
-  $('finish-close').onclick = () => { endAttempt(S.att, 'left'); $('finish-area').hidden = true; S.run++; clearTimeout(S.timer); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('finish-close').onclick = () => { clearTimeout(W.timer); endAttempt(S.att, 'left'); $('finish-area').hidden = true; S.run++; clearTimeout(S.timer); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 }
 
 function renderLists() {
@@ -65,7 +70,8 @@ function renderLists() {
 function open(kind, id) {
   const d = DATA[kind].find((x) => x.id === id);
   if (!d) return;
-  S.run++; clearTimeout(S.timer);
+  S.run++; clearTimeout(S.timer); clearTimeout(W.timer); W.playing = false; S.watching = false;
+  $('finish-watchbar').hidden = true;
   S.drill = d; S.kind = kind; S.done = false; S.busy = false; S.userMoves = 0; S.hints = 0; S.hintLevel = 0; S.hintSq = null; S.last = null;
   S.game = new Chess(d.fen); S.startFen = d.fen;
   S.att = startAttempt('finish', d.id, { kind, par: d.par || null });
@@ -78,6 +84,7 @@ function open(kind, id) {
   $('finish-msg').textContent = kind === 'find' ? 'Click the piece you want to move, then its square.' : kind === 'save' ? 'Make your move. The engine plays the attacker.' : 'Your move. The engine defends as well as it can.';
   $('finish-tips').textContent = (d.tips || []).map((t, i) => `${i + 1}. ${t}`).join('\n');
   $('finish-back').hidden = kind === 'find';
+  renderExampleButtons(d);
   $('finish-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
   draw();
   updateStatus();
@@ -253,4 +260,92 @@ async function hint() {
     }
   } catch { /* no hint */ }
   S.busy = false; draw(); updateStatus();
+}
+
+
+// ---- worked examples: watch the winning method played out, with a note on every move ----
+const PIECE_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
+function renderExampleButtons(d) {
+  const box = $('finish-examples');
+  box.innerHTML = '';
+  if (!d.examples || !d.examples.length) return;
+  const label = document.createElement('span'); label.className = 'note small'; label.textContent = 'Lost? Watch it first:';
+  box.appendChild(label);
+  d.examples.forEach((ex, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = `▶ Watch ${ex.title.toLowerCase()}`;
+    b.onclick = () => startExample(i);
+    box.appendChild(b);
+  });
+}
+
+function startExample(n) {
+  const d = S.drill, ex = d && d.examples && d.examples[n];
+  if (!ex) return;
+  S.run++; clearTimeout(S.timer); clearTimeout(W.timer);
+  endAttempt(S.att, 'left');
+  S.att = startAttempt('finish', d.id, { kind: 'example', example: n + 1 });
+  S.att.moves = 1;
+  S.watching = true; S.busy = true; S.done = false; S.hintLevel = 0; S.hintSq = null; S.last = null;
+  S.game = new Chess(ex.fen); S.side = 'w';
+  W.ex = ex; W.i = 0; W.n = n; W.playing = true;
+  $('finish-watchbar').hidden = false;
+  $('fw-play').textContent = '⏸ Pause';
+  $('finish-hintbox').textContent = '';
+  $('finish-msg').textContent = `${ex.title}: watch how it is done. You play White. Each move has a note. Pause or step with the buttons, and press "Try it yourself" when you are ready.`;
+  $('finish-status').textContent = `${ex.title}: move 0 of ${ex.moves.length}`;
+  draw();
+  autoStep();
+}
+
+function pauseExample() { W.playing = false; clearTimeout(W.timer); $('fw-play').textContent = '▶ Play'; }
+
+function autoStep() {
+  clearTimeout(W.timer);
+  const my = S.run;
+  W.timer = setTimeout(() => {
+    if (my !== S.run || !W.playing) return;
+    stepExample(1);
+    if (W.i < W.ex.moves.length) autoStep(); else { W.playing = false; $('fw-play').textContent = '▶ Replay'; }
+  }, 1700);
+}
+
+function stepExample(dir) {
+  if (!W.ex) return;
+  if (dir > 0) {
+    if (W.i >= W.ex.moves.length) { if ($('fw-play').textContent.includes('Replay')) startExample(W.n); return; }
+    const m = S.game.move(W.ex.moves[W.i]);
+    W.i++;
+    S.last = { from: m.from, to: m.to };
+    $('finish-msg').textContent = noteFor(m) + (W.i >= W.ex.moves.length ? ' That is the whole method. Press "Try it yourself" to play it.' : '');
+    draw(m);
+  } else {
+    if (W.i === 0) return;
+    S.game.undo(); W.i--;
+    const h = S.game.history({ verbose: true });
+    const last = h[h.length - 1];
+    S.last = last ? { from: last.from, to: last.to } : null;
+    $('finish-msg').textContent = W.i === 0 ? 'The start position. Press Next to begin.' : `Back to move ${W.i}.`;
+    draw();
+  }
+  $('finish-status').textContent = `${W.ex.title}: move ${W.i} of ${W.ex.moves.length}`;
+  $('fw-play').textContent = W.playing ? '⏸ Pause' : (W.i >= W.ex.moves.length ? '▶ Replay' : '▶ Play');
+}
+
+// A note for one move, built from the position itself: how many squares their king has left, and how close the kings are.
+function noteFor(m) {
+  const g = S.game;
+  const kings = [];
+  for (const row of g.board()) for (const p of row) if (p && p.type === 'k') kings.push(p.square);
+  const dist = kings.length === 2 ? Math.max(Math.abs(kings[0].charCodeAt(0) - kings[1].charCodeAt(0)), Math.abs(+kings[0][1] - +kings[1][1])) : null;
+  const kingMoves = g.moves({ verbose: true }).filter((x) => x.piece === 'k').length;
+  if (g.isCheckmate()) return `${m.san}: checkmate! Their king is attacked and has no square to go to.`;
+  if (m.color === 'b') {
+    return `${m.san}: their king moves to ${m.to}. Your turn: shrink its room again.`;
+  }
+  const sq = `Their king can go to ${kingMoves} square${kingMoves === 1 ? '' : 's'}.`;
+  if (m.promotion) return `${m.san}: the pawn becomes a ${PIECE_NAME[m.promotion]}. ${sq}`;
+  if (m.piece === 'k') return `${m.san}: your king steps closer${dist !== null ? ` (the kings are now ${dist} square${dist === 1 ? '' : 's'} apart)` : ''}. Your king has to help; the other pieces cannot mate alone.`;
+  if (m.piece === 'p') return `${m.san}: the pawn advances. ${sq}`;
+  return `${m.san}: your ${PIECE_NAME[m.piece]} ${g.inCheck() ? 'gives check' : 'takes squares away from their king'}. ${sq}`;
 }
