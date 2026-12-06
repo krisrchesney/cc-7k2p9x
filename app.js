@@ -3,6 +3,7 @@ import { Engine, scoreToPawns, formatScore } from './engine.js?v=4';
 import { initPlay, startFromMoves, LEVELS } from './play.js';
 import { initDrill } from './drill.js';
 import { initTraps } from './traps.js';
+import { initFinish } from './finish.js';
 import { explainPreferred, describeMove } from './alternatives.js';
 import { loadOpenings, openingPath, lookup, bookMoves } from './openings.js';
 import { sanMeaning } from './notation.js';
@@ -599,6 +600,7 @@ function showTab(name) {
   $('review-tab').hidden = name !== 'review';
   $('drill-tab').hidden = name !== 'drill';
   $('progress-tab').hidden = name !== 'progress';
+  $('finish-tab').hidden = name !== 'finish';
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
 }
 document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => { showTab(b.dataset.tab); if (b.dataset.tab === 'review') { showMyGames(); refreshProfileNote(); } }; });
@@ -611,6 +613,7 @@ initDrill({
   onPlayOn: (moves, color) => { showTab('play'); startFromMoves(moves, color); },
 });
 initTraps({ getEngine: () => engine });
+initFinish({ getEngine: () => engine });
 initProgress();
 initProfile();
 initPlay({

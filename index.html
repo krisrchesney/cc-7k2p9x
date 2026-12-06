@@ -26,6 +26,7 @@
 <nav id="tabs">
   <button data-tab="play" class="on">Play</button>
   <button data-tab="drill">Openings</button>
+ <button data-tab="finish">Finish</button>
   <button data-tab="progress">Progress</button>
   <button data-tab="review">Review</button>
 </nav>
@@ -250,6 +251,36 @@
       <div id="drill-msg" class="feedback"></div>
       <div id="drill-hintbox" class="hintbox"></div>
       <div id="drill-plan" class="explain" aria-live="polite"></div>
+    </div>
+  </section>
+ </div>
+
+ <div id="finish-tab" hidden>
+  <section>
+    <h2>Finish the game</h2>
+    <p class="note small">When there are few pieces left, small habits decide the game. Win a won ending quickly, hold a draw when you are behind, and find the mate without stalemating. The engine plays the other side.</p>
+    <h3 class="rep-head">Win it: finish a won game fast</h3>
+    <div id="finish-win" class="rep-grid"></div>
+    <h3 class="rep-head">Save it: hold a draw</h3>
+    <div id="finish-save" class="rep-grid"></div>
+    <h3 class="rep-head">Find the move</h3>
+    <div id="finish-find" class="rep-grid"></div>
+  </section>
+  <section id="finish-area" class="lesson-area" hidden>
+    <div class="board-wrap"><div id="finish-board" class="board" aria-label="Chess board"></div></div>
+    <div class="controls">
+      <button id="finish-back">↶ Take back</button>
+      <button id="finish-hint">💡 Hint</button>
+      <button id="finish-restart">↻ Restart</button>
+      <button id="finish-close">Close</button>
+    </div>
+    <div class="panel">
+      <div id="finish-title" class="status"></div>
+      <div id="finish-goal" class="book"></div>
+      <div id="finish-status" class="book"></div>
+      <div id="finish-msg" class="feedback"></div>
+      <div id="finish-hintbox" class="hintbox"></div>
+      <div id="finish-tips" class="explain"></div>
     </div>
   </section>
  </div>

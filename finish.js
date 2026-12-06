@@ -1,0 +1,239 @@
+// Finish tab: win a won ending quickly, hold a drawn or lost one, and find the move without stalemating.
+// Data is in data/finish.json. The engine plays the other side and checks your defence.
+import { Chess } from './vendor/chess.js';
+import { LessonBoard, animOf } from './lessonboard.js';
+import { cpOf } from './feedback.js';
+
+const $ = (id) => document.getElementById(id);
+const KEY = 'chesscoach.finish';
+const BOT = { movetime: 250 };
+
+let DATA = { win: [], save: [], find: [] };
+let getEngine = () => null;
+let board = null;
+const S = { drill: null, kind: null, game: null, side: 'w', userMoves: 0, hints: 0, hintLevel: 0, hintSq: null, busy: false, done: false, run: 0, last: null, timer: null, startFen: null };
+
+function loadProg() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }
+function saveProg(id, value) {
+  try { const p = loadProg(); const old = p[id]; if (old === undefined || value < old || value === true) p[id] = value; localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* optional */ }
+  renderLists();
+}
+
+export async function initFinish(opts = {}) {
+  if (opts.getEngine) getEngine = opts.getEngine;
+  try { DATA = await (await fetch('data/finish.json')).json(); } catch { /* lists stay empty */ }
+  board = new LessonBoard($('finish-board'), onMove);
+  renderLists();
+  $('finish-hint').onclick = hint;
+  $('finish-restart').onclick = () => { if (S.drill) open(S.kind, S.drill.id); };
+  $('finish-back').onclick = takeBack;
+  $('finish-close').onclick = () => { $('finish-area').hidden = true; S.run++; clearTimeout(S.timer); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+}
+
+function renderLists() {
+  const prog = loadProg();
+  const fill = (id, kind, items) => {
+    const box = $(id);
+    if (!box) return;
+    box.innerHTML = '';
+    for (const d of items) {
+      const card = document.createElement('article');
+      card.className = 'rep-card';
+      const name = document.createElement('div'); name.className = 'rep-name'; name.textContent = d.title;
+      const goal = document.createElement('p'); goal.className = 'rep-blurb'; goal.textContent = d.goal || d.prompt;
+      const tags = document.createElement('div'); tags.className = 'rep-tags';
+      const best = prog[d.id];
+      if (best !== undefined) {
+        const t = document.createElement('span'); t.className = 'tag srs later';
+        t.textContent = kind === 'win' ? `Best: ${best} moves` : 'Done';
+        tags.appendChild(t);
+      }
+      const go = document.createElement('button'); go.className = 'primary'; go.textContent = kind === 'find' ? 'Try it' : 'Practise';
+      go.onclick = () => open(kind, d.id);
+      card.append(name, goal, tags, go);
+      box.appendChild(card);
+    }
+  };
+  fill('finish-win', 'win', DATA.win);
+  fill('finish-save', 'save', DATA.save);
+  fill('finish-find', 'find', DATA.find);
+}
+
+function open(kind, id) {
+  const d = DATA[kind].find((x) => x.id === id);
+  if (!d) return;
+  S.run++; clearTimeout(S.timer);
+  S.drill = d; S.kind = kind; S.done = false; S.busy = false; S.userMoves = 0; S.hints = 0; S.hintLevel = 0; S.hintSq = null; S.last = null;
+  S.game = new Chess(d.fen); S.startFen = d.fen;
+  S.side = kind === 'save' ? d.side : S.game.turn();
+  $('finish-area').hidden = false;
+  $('finish-title').textContent = d.title;
+  $('finish-goal').textContent = d.goal || d.prompt;
+  $('finish-hintbox').textContent = '';
+  $('finish-msg').textContent = kind === 'find' ? 'Click the piece you want to move, then its square.' : kind === 'save' ? 'Make your move. The engine plays the attacker.' : 'Your move. The engine defends as well as it can.';
+  $('finish-tips').textContent = (d.tips || []).map((t, i) => `${i + 1}. ${t}`).join('\n');
+  $('finish-back').hidden = kind === 'find';
+  $('finish-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  draw();
+  updateStatus();
+  if (kind !== 'find' && S.game.turn() !== S.side) botMove();
+}
+
+const flipped = () => S.side === 'b';
+function draw(m) { board.show({ fen: S.game.fen(), side: S.done || S.busy ? null : S.side, flipped: flipped(), last: S.last, hint: S.hintLevel === 2 ? S.hintSq : null, anim: animOf(m) }); }
+function updateStatus() {
+  const d = S.drill;
+  $('finish-status').textContent = S.kind === 'win' ? `Your moves: ${S.userMoves} (best possible ${d.par})`
+    : S.kind === 'save' ? `Moves held: ${S.userMoves} of ${d.par}` : '';
+  $('finish-hint').disabled = S.done || S.busy;
+  $('finish-back').disabled = S.done || S.busy || S.game.history().length < 2;
+}
+
+// ---- the player's move ----
+async function onMove(from, to) {
+  if (S.done || S.busy) return;
+  const cand = S.game.moves({ verbose: true }).find((x) => x.from === from && x.to === to);
+  if (!cand) return;
+  if (S.kind === 'find') return answerFind(cand);
+  const promo = cand.promotion ? 'q' : undefined;
+  const before = S.game.fen();
+  const m = S.game.move({ from, to, promotion: promo });
+  S.last = { from: m.from, to: m.to };
+  S.userMoves++; S.hintLevel = 0; S.hintSq = null; $('finish-hintbox').textContent = '';
+  draw(m);
+  if (S.kind === 'win') return afterWinMove(m);
+  return afterSaveMove(m, before);
+}
+
+function endNow(text) { S.done = true; S.busy = false; $('finish-msg').textContent = text; draw(); updateStatus(); }
+
+function afterWinMove(m) {
+  const d = S.drill;
+  if (S.game.isCheckmate()) {
+    const over = S.userMoves - d.par;
+    const grade = over <= 1 ? 'Excellent: that is as fast as it can be.' : over <= 4 ? 'Good: only a few moves slower than the fastest way.' : `That works, but the fastest way takes ${d.par}. Practise again with the tips.`;
+    saveProg(d.id, S.userMoves);
+    return endNow(`Checkmate in ${S.userMoves} moves. ${grade}`);
+  }
+  if (S.game.isStalemate()) return endNow('Stalemate: a draw. Their king had no legal move but was not in check. Press Restart and keep a square free for their king until the final move.');
+  if (S.game.isDraw()) return endNow('That is a draw. Press Restart to try again.');
+  if (S.userMoves >= 60) return endNow('Too many moves for this ending. Look at the tips and try again.');
+  botMove();
+}
+
+async function afterSaveMove(m, before) {
+  const d = S.drill;
+  if (S.game.isGameOver() || S.game.isDraw()) {
+    if (S.game.isCheckmate()) return endNow('You were checkmated. Press Restart and try again.');
+    saveProg(d.id, true);
+    return endNow('Drawn. You held it. That is the result you wanted.');
+  }
+  const eng = getEngine();
+  S.busy = true; draw();
+  if (eng) {
+    // Did that move keep the draw? Compare the position after it, from the defender's side.
+    try {
+      const r = await eng.analyse(S.game.fen(), 11);
+      const c = cpOf(r);
+      const mine = c === null ? 0 : (S.side === 'w' ? 1 : -1) * c;
+      if (mine <= -300) {
+        const bestUci = (await eng.analyse(before, 11)).best;
+        let bestSan = null;
+        try { const g = new Chess(before); const u = bestUci; bestSan = g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san; } catch { /* no hint */ }
+        S.busy = false;
+        $('finish-msg').textContent = `${m.san} lets them win.${bestSan ? ` The move that held the draw was ${bestSan}.` : ''} Press Take back and try again.`;
+        draw(); updateStatus();
+        return;
+      }
+    } catch { /* carry on without the check */ }
+  }
+  if (S.userMoves >= d.par) {
+    saveProg(d.id, true);
+    return endNow(`You held the draw for ${d.par} moves. That is exactly how it is done.`);
+  }
+  S.busy = false;
+  botMove();
+}
+
+async function botMove() {
+  const eng = getEngine();
+  if (!eng) { $('finish-msg').textContent = 'The engine is still loading. Wait a moment and press Restart.'; return; }
+  S.busy = true; draw(); updateStatus();
+  const my = S.run;
+  try {
+    const u = await eng.bot(S.game.fen(), BOT);
+    if (my !== S.run) return;
+    const m = S.game.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+    S.last = { from: m.from, to: m.to };
+    S.busy = false;
+    draw(m);
+    if (S.game.isCheckmate()) return endNow('You were checkmated. Press Restart and try again.');
+    if (S.game.isStalemate() || S.game.isDraw()) {
+      if (S.kind === 'save') { saveProg(S.drill.id, true); return endNow('Drawn. You held it.'); }
+      return endNow('That is a draw. Press Restart to try again.');
+    }
+    $('finish-msg').textContent = `${m.san}. Your move.`;
+    updateStatus();
+  } catch { S.busy = false; $('finish-msg').textContent = 'The engine did not answer. Press Restart.'; draw(); }
+}
+
+function takeBack() {
+  if (S.busy || S.done) return;
+  const h = S.game.history().length;
+  if (h < 2) return;
+  S.game.undo(); S.game.undo();
+  S.userMoves = Math.max(0, S.userMoves - 1);
+  S.last = null; S.hintLevel = 0; S.hintSq = null; $('finish-hintbox').textContent = '';
+  $('finish-msg').textContent = 'Taken back. Try a different move.';
+  draw(); updateStatus();
+}
+
+// ---- find the move ----
+function answerFind(cand) {
+  const d = S.drill;
+  const mates = [];
+  for (const m of S.game.moves({ verbose: true })) { const g = new Chess(S.game.fen()); g.move(m.san); if (g.isCheckmate()) mates.push(m.san); }
+  const stale = [];
+  for (const m of S.game.moves({ verbose: true })) { const g = new Chess(S.game.fen()); g.move(m.san); if (g.isStalemate()) stale.push(m.san); }
+  const good = d.accept ? d.accept : mates;
+  if (good.includes(cand.san)) {
+    S.game.move(cand.san); S.last = { from: cand.from, to: cand.to };
+    saveProg(d.id, true);
+    return endNow(`Correct: ${cand.san}. ${d.why}${stale.length ? ` (Stalemating moves here: ${stale.join(', ')}.)` : ''}`);
+  }
+  const g = new Chess(S.game.fen()); g.move(cand.san);
+  if (g.isStalemate()) { $('finish-msg').textContent = `${cand.san} is stalemate: a draw. Try again.`; }
+  else $('finish-msg').textContent = `${cand.san} is not the move. Try again, or press Hint.`;
+  draw();
+}
+
+async function hint() {
+  const d = S.drill;
+  if (S.done || S.busy || !d) return;
+  const tips = d.tips || [];
+  if (S.kind === 'find') {
+    const g = new Chess(S.game.fen());
+    let want = d.accept ? d.accept[0] : null;
+    if (!want) for (const m of g.moves()) { const h = new Chess(S.game.fen()); h.move(m); if (h.isCheckmate()) { want = m; break; } }
+    const mv = g.moves({ verbose: true }).find((m) => m.san === want);
+    if (!mv) return;
+    if (S.hintLevel === 0) { S.hintLevel = 1; $('finish-hintbox').textContent = 'Hint 1: which of your pieces gives the final blow? Look at where their king can and cannot go.'; }
+    else { S.hintLevel = 2; S.hintSq = [mv.from, mv.to]; $('finish-hintbox').textContent = `Hint 2: play ${want}.`; draw(); }
+    return;
+  }
+  if (S.hintLevel === 0) { S.hintLevel = 1; $('finish-hintbox').textContent = 'Hint 1: ' + (tips[S.userMoves % Math.max(1, tips.length)] || 'Think about what their king can still do.'); return; }
+  const eng = getEngine();
+  if (!eng) return;
+  S.busy = true; updateStatus();
+  try {
+    const r = await eng.analyse(S.game.fen(), 12);
+    const u = r.best;
+    if (u) {
+      const g = new Chess(S.game.fen());
+      const m = g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+      S.hints++; S.hintLevel = 2; S.hintSq = [m.from, m.to];
+      $('finish-hintbox').textContent = `Hint 2: the engine plays ${m.san} here.`;
+    }
+  } catch { /* no hint */ }
+  S.busy = false; draw(); updateStatus();
+}
