@@ -26,6 +26,7 @@
 <nav id="tabs">
   <button data-tab="play" class="on">Play</button>
   <button data-tab="drill">Openings</button>
+ <button data-tab="midgame">Midgame</button>
  <button data-tab="finish">Finish</button>
   <button data-tab="progress">Progress</button>
   <button data-tab="review">Review</button>
@@ -251,6 +252,32 @@
       <div id="drill-msg" class="feedback"></div>
       <div id="drill-hintbox" class="hintbox"></div>
       <div id="drill-plan" class="explain" aria-live="polite"></div>
+    </div>
+  </section>
+ </div>
+
+ <div id="midgame-tab" hidden>
+  <section>
+    <h2>The middlegame</h2>
+    <p class="note small">After the opening, no book tells you what to play. These short lessons cover the habits that decide most games, and the practice positions come from real games, including yours. The engine checks your answer.</p>
+    <h3 class="rep-head">Lessons</h3>
+    <div id="mid-lessons" class="lessons"></div>
+    <h3 class="rep-head">Practice: find the move</h3>
+    <div id="mid-drills" class="rep-grid"></div>
+  </section>
+  <section id="mid-area" class="lesson-area" hidden>
+    <div class="board-wrap"><div id="mid-board" class="board" aria-label="Chess board"></div></div>
+    <div class="controls">
+      <button id="mid-hint">💡 Hint</button>
+      <button id="mid-restart">↻ Restart</button>
+      <button id="mid-close">Close</button>
+    </div>
+    <div class="panel">
+      <div id="mid-title" class="status"></div>
+      <div id="mid-prompt" class="book"></div>
+      <div id="mid-msg" class="feedback"></div>
+      <div id="mid-hintbox" class="hintbox"></div>
+      <div id="mid-why" class="explain"></div>
     </div>
   </section>
  </div>

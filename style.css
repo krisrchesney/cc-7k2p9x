@@ -473,3 +473,10 @@ body.locked > header, body.locked > nav, body.locked > main { display: none; }
   .lesson-area .board { --sq: min(66px, calc((100vw - 32px - 16px - 4px) / 8)); }
   .lesson-area .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 }
+
+.lessons { display: flex; flex-direction: column; gap: 8px; }
+.lesson { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); padding: 10px 14px; }
+.lesson summary { cursor: pointer; }
+.lesson ul { margin: 10px 0 8px; padding-left: 20px; max-width: 70ch; }
+.lesson li { margin: 4px 0; }
+.lesson .row { margin-top: 8px; }
