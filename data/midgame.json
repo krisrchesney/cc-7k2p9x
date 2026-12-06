@@ -36,7 +36,7 @@
    "summary": "Improve the piece doing the least.",
    "points": [
     "Each move, find your worst piece (the one that does the least) and make it better.",
-    "Rooks belong on open files. Knights like squares near the centre that a pawn cannot chase away. Bishops like long open diagonals.",
+    "Rooks belong on open files. Knights like squares near the center that a pawn cannot chase away. Bishops like long open diagonals.",
     "Do not move the same piece again and again. Bring a new one into the game.",
     "A piece that reaches many squares is worth more than one hemmed in by its own pawns."
    ]

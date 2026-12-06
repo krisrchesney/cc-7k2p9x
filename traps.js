@@ -3,6 +3,7 @@
 import { Chess } from './vendor/chess.js';
 import { LessonBoard, tryMove, animOf } from './lessonboard.js';
 import { cpOf } from './feedback.js';
+import { startAttempt, endAttempt } from './trainlog.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'chesscoach.traps';
@@ -11,7 +12,7 @@ const PIECE = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: '
 let TRAPS = [];
 let getEngine = () => null;
 let board = null;
-const S = { trap: null, mode: 'watch', idx: 0, game: null, busy: false, run: 0, done: false, last: null, hintLevel: 0, hintSq: null, slips: 0 };
+const S = { att: null, trap: null, mode: 'watch', idx: 0, game: null, busy: false, run: 0, done: false, last: null, hintLevel: 0, hintSq: null, slips: 0 };
 
 // What the player has done, kept in this browser only: { id: { spot: true, set: true } }
 function loadProg() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }
@@ -33,7 +34,7 @@ export async function initTraps(opts = {}) {
   $('trap-back').onclick = watchBack;
   $('trap-restart').onclick = () => startMode();
   $('trap-hint').onclick = hint;
-  $('trap-close').onclick = () => { $('trap-area').hidden = true; S.run++; clearTimeout(S.timer); $('traps-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $('trap-close').onclick = () => { endAttempt(S.att, 'left'); $('trap-area').hidden = true; S.run++; clearTimeout(S.timer); $('traps-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 }
 
 function renderGrid() {
@@ -84,6 +85,7 @@ function startMode() {
   if (!t) return;
   S.run++; clearTimeout(S.timer);
   S.busy = false; S.done = false; S.slips = 0; S.hintLevel = 0; S.hintSq = null; S.last = null;
+  S.att = startAttempt('trap', t.id, { mode: S.mode, victim: t.victim });
   $('trap-hintbox').textContent = '';
   const victim = t.victim, trapper = victim === 'w' ? 'b' : 'w';
   if (S.mode === 'watch') {
@@ -138,8 +140,10 @@ function watchNext() {
   const note = t.notes[String(S.idx)];
   $('trap-notes').textContent = `${moveLabel(S.idx)}${note ? ': ' + note : ''}`;
   S.idx++;
+  if (S.att) S.att.moves++;
   drawWatch(m);
   if (S.idx >= t.moves.length) {
+    endAttempt(S.att, 'watched');
     $('trap-msg').textContent = `${t.result}. How to avoid it: ${t.avoid}`;
     $('trap-notes').textContent += `\n\nLesson: ${t.lesson}`;
   }
@@ -177,6 +181,8 @@ async function attemptSpot(cand) {
     S.busy = true;
     const m = S.game.move(san);
     S.last = { from: m.from, to: m.to };
+    S.att.tries++; S.att.moves++;
+    endAttempt(S.att, 'caught', { played: san });
     $('trap-msg').textContent = `Caught! ${san} is the trap move.`;
     drawPlay(null, m);
     return playRest(t.trigger + 1, true);
@@ -192,7 +198,7 @@ async function attemptSpot(cand) {
     else { ok = check.ok; why = check.text; }
   }
   if (!ok) {
-    S.slips++;
+    S.slips++; S.att.tries++; S.att.wrong.push(san);
     $('trap-msg').textContent = `${san} does not fall for this trap, but it ${why || 'gives something up'}. Try another move, or press Hint.`;
     drawPlay(S.trap.victim);
     return;
@@ -203,6 +209,8 @@ async function attemptSpot(cand) {
   $('trap-msg').textContent = `Well spotted: ${san} avoids it. ${t.avoid}`;
   $('trap-notes').textContent = `Lesson: ${t.lesson}`;
   drawPlay(null, m);
+  S.att.tries++; S.att.moves++;
+  endAttempt(S.att, 'avoided', { played: san });
   saveProg(t.id, 'spot');
   updateButtons();
 }
@@ -258,6 +266,7 @@ function advanceSet() {
     S.done = true; S.busy = false;
     $('trap-msg').textContent = `You set the trap. ${t.result}. ${t.lesson}`;
     drawPlay(null);
+    endAttempt(S.att, 'set');
     saveProg(t.id, 'set');
     updateButtons();
     return;
@@ -281,12 +290,13 @@ function attemptSet(cand) {
   const t = S.trap;
   const want = t.moves[S.idx];
   if (cand.san !== want) {
-    S.slips++;
+    S.slips++; S.att.tries++; S.att.wrong.push(cand.san);
     $('trap-msg').textContent = `${cand.san} is not the trap move. Try again, or press Hint.`;
     drawPlay(trapperColor());
     return;
   }
   const m = S.game.move(want);
+  S.att.moves++;
   S.last = { from: m.from, to: m.to };
   const note = t.notes[String(S.idx)];
   $('trap-notes').textContent = `${moveLabel(S.idx)}${note ? ': ' + note : ''}`;
@@ -301,6 +311,7 @@ function attemptSet(cand) {
 function hint() {
   const t = S.trap;
   if (S.done || S.busy) return;
+  if (S.att) S.att.hints++;
   if (S.mode === 'spot') {
     const safe = t.safe[0];
     const mv = S.game.moves({ verbose: true }).find((m) => m.san === safe);

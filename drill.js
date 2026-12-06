@@ -45,7 +45,7 @@ function renderDue() {
   h.textContent = `Time to review (${due.length})`;
   const sub = document.createElement('p');
   sub.className = 'note small';
-  sub.textContent = 'Openings you practised before. A clean run (no slips, no hints) pushes the next review further away.';
+  sub.textContent = 'Openings you practiced before. A clean run (no slips, no hints) pushes the next review further away.';
   box.append(h, sub);
   const row = document.createElement('div');
   row.className = 'due-row';

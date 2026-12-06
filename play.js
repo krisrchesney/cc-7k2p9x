@@ -828,7 +828,7 @@ async function coachMe() {
     card.innerHTML = '';
     const p = document.createElement('p');
     p.className = 'cc-stem';
-    p.textContent = 'No tactic or threat stands out here, so there is no useful question to ask. Think about developing your pieces, protecting your king and fighting for the centre, or ask to see the engine move.';
+    p.textContent = 'No tactic or threat stands out here, so there is no useful question to ask. Think about developing your pieces, protecting your king and fighting for the center, or ask to see the engine move.';
     const row = document.createElement('div');
     row.className = 'cc-actions';
     const show = document.createElement('button');

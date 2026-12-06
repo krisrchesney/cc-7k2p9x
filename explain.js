@@ -268,7 +268,7 @@ export function templateExplanation(f) {
     // Nothing concrete is lost, so say that plainly and show what the engine expects instead.
     const trade = f.opponentBestReply && f.opponentBestReply.captured && !losesMaterial;
     let t = `No piece is lost and nothing is left hanging, but the position got worse for you: your edge went from ${fmt(f.evalBefore)} to ${fmt(f.evalAfter)}.`;
-    if (trade) t += ` ${f.opponent}'s best reply ${f.opponentBestReply.san} is only an even trade, but it changes the position in ${f.opponent}'s favour.`;
+    if (trade) t += ` ${f.opponent}'s best reply ${f.opponentBestReply.san} is only an even trade, but it changes the position in ${f.opponent}'s favor.`;
     if (f.opponentLine && f.opponentLine.length > 1) t += ar && !ar.sameAsExpected ? ` A strong reply would have been: ${f.opponentLine.join(' ')}.` : ` The engine expects: ${f.opponentLine.join(' ')}.`;
     if (f.bestMove) t += ` ${f.bestMove} keeps more of your advantage.`;
     s.push(t);

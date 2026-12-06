@@ -9,6 +9,7 @@ import { explainPreferred, describeMove } from './alternatives.js';
 import { loadOpenings, openingPath, lookup, bookMoves } from './openings.js';
 import { sanMeaning } from './notation.js';
 import { loadAllGames, downloadOneGame, downloadGames } from './gamelog.js';
+import { trainAttempts, downloadTrainLog } from './trainlog.js';
 import { initProgress } from './progress.js';
 import { initProfile, refreshProfileNote } from './profile.js';
 import { classify, cpOf, winPct, LABELS, LABEL_TEXT } from './feedback.js';
@@ -16,7 +17,7 @@ import { classify, cpOf, winPct, LABELS, LABEL_TEXT } from './feedback.js';
 const LABEL_MARK = { best: '★', good: '✓', inaccuracy: '?!', mistake: '?', blunder: '??' };
 
 const $ = (id) => document.getElementById(id);
-// Solid glyphs for both sides; colour and outline come from CSS (outline glyphs vanish on light squares).
+// Solid glyphs for both sides; color and outline come from CSS (outline glyphs vanish on light squares).
 const SOLID = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟︎' };
 const ANALYSIS_DEPTH = 12;
 
@@ -139,7 +140,7 @@ const FIRST_SHOWN = 6;
 const resultKind = (r) => (r.result === 'win' ? 'win' : r.result === 'loss' || r.result === 'resigned' ? 'loss' : r.result === 'draw' ? 'draw' : 'open');
 const RESULT_WORD = { win: 'Won', loss: 'Lost', draw: 'Draw', open: 'Unfinished' };
 
-// What opening a game used: White's opening, Black's reply or defence, and how long it stayed in the book.
+// What opening a game used: White's opening, Black's reply or defense, and how long it stayed in the book.
 const OPEN_CACHE = new Map();
 function openingInfo(r, pgn) {
   const key = r.id + ':' + pgn.length;
@@ -151,7 +152,7 @@ function openingInfo(r, pgn) {
     const replay = new Chess(); const fens = [replay.fen()];
     for (const m of moves) { replay.move(m.san); fens.push(replay.fen()); }
     const path = openingPath(fens, moves);
-    // Names are shared by both sides, so tell them apart by wording: a defence, "Accepted" or "Declined" is Black's reply.
+    // Names are shared by both sides, so tell them apart by wording: a defense, "Accepted" or "Declined" is Black's reply.
     const names = [...path.w, ...path.b].sort((p, q) => p.ply - q.ply).map((e) => e.name.split(':')[0]);
     const isReply = (n) => /(Defen[cs]e|Accepted|Declined|Counter)/i.test(n);
     info.white = [...names].reverse().find((n) => !isReply(n)) || '';
@@ -225,7 +226,7 @@ async function showMyGames() {
     return sel;
   };
   bar.appendChild(mk('Result', 'result', [['all', 'Any result'], ['win', 'Won'], ['loss', 'Lost'], ['draw', 'Draw'], ['open', 'Unfinished']]));
-  bar.appendChild(mk('Colour', 'color', [['all', 'Either colour'], ['white', 'As White'], ['black', 'As Black']]));
+  bar.appendChild(mk('Color', 'color', [['all', 'Either color'], ['white', 'As White'], ['black', 'As Black']]));
   if (openings.size) bar.appendChild(mk('Opening', 'opening', [['all', 'Any opening'], ...[...openings].sort((p, q) => q[1] - p[1]).map(([n, c]) => [n, `${n} (${c})`])]));
   if (bots.length > 1) bar.appendChild(mk('Bot', 'bot', [['all', 'Any bot'], ...bots.map((n) => [n, n])]));
   bar.appendChild(mk('Sort', 'sort', [['new', 'Newest first'], ['long', 'Longest first'], ['short', 'Shortest first']]));
@@ -355,7 +356,7 @@ async function analyseAll(runId) {
       state.labels[i - 1] = classify(state.evals[i - 1], res, m.from + m.to + (m.promotion || ''), m.color, state.fens[i - 1]);
     }
     renderGraph();
-    $('progress').textContent = i + 1 < total ? `Analysing… ${i + 1}/${total} positions` : 'Analysis complete.';
+    $('progress').textContent = i + 1 < total ? `Analyzing… ${i + 1}/${total} positions` : 'Analysis complete.';
     renderMoves();
     if (i === state.ply) renderInfo();
   }
@@ -596,6 +597,15 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'End') go(state.fens.length - 1);
 });
 
+function refreshTrainButton() {
+  const b = $('dl-train');
+  if (!b) return;
+  const n = trainAttempts().length;
+  b.hidden = n === 0;
+  b.textContent = `Download my practice log (${n} attempt${n === 1 ? '' : 's'})`;
+  b.onclick = () => downloadTrainLog();
+}
+
 function showTab(name) {
   $('play-tab').hidden = name !== 'play';
   $('review-tab').hidden = name !== 'review';
@@ -605,7 +615,7 @@ function showTab(name) {
   $('midgame-tab').hidden = name !== 'midgame';
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
 }
-document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => { showTab(b.dataset.tab); if (b.dataset.tab === 'review') { showMyGames(); refreshProfileNote(); } }; });
+document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => { showTab(b.dataset.tab); if (b.dataset.tab === 'review') { showMyGames(); refreshProfileNote(); refreshTrainButton(); } }; });
 showMyGames();
 
 startEngine();

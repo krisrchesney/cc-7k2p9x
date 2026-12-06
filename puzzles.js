@@ -3,6 +3,7 @@
 // In each puzzle the first move is the opponent's; the rest alternate between you and them.
 import { Chess } from './vendor/chess.js';
 import { LessonBoard, animOf } from './lessonboard.js';
+import { startAttempt, endAttempt } from './trainlog.js';
 
 const KEY = 'chesscoach.puzzles';
 let DATA = null;
@@ -55,7 +56,7 @@ export async function mountPuzzles(container, opts) {
   const data = await loadData();
   const groups = opts.groups || [];
   const themes = Object.entries(data.themes).filter(([k, t]) => (opts.themes ? opts.themes.includes(k) : groups.includes(t.group)));
-  const S = { list: [], i: -1, game: null, p: null, idx: 0, side: 'w', tries: 0, hintLevel: 0, busy: false, done: false, run: 0, last: null, phase: 'solve', threat: null, nullFen: null };
+  const S = { att: null, list: [], i: -1, game: null, p: null, idx: 0, side: 'w', tries: 0, hintLevel: 0, busy: false, done: false, run: 0, last: null, phase: 'solve', threat: null, nullFen: null };
 
   container.innerHTML = '';
   const wrap = el('section', 'puzzles');
@@ -112,6 +113,7 @@ export async function mountPuzzles(container, opts) {
     S.run++; clearTimeout(S.timer);
     S.i = i; S.p = S.list[i];
     if (!S.p) { msg.textContent = 'No puzzles here.'; return; }
+    S.att = startAttempt('puzzle:' + container.id, S.p.id, { theme: S.p.theme, rating: S.p.rating });
     S.game = new Chess(S.p.fen); S.idx = 0; S.tries = 0; S.hintLevel = 0; S.hintSq = null; S.done = false; S.busy = true; S.last = null;
     hintBox.textContent = ''; why.textContent = ''; S.phase = 'solve'; threatB.hidden = true;
     const t = data.themes[S.p.theme];
@@ -181,7 +183,8 @@ export async function mountPuzzles(container, opts) {
     return t;
   }
 
-  function resolveThreat(ok, from, to) {
+  function resolveThreat(ok, guess) {
+    if (S.att) S.att.threat = { ok, guess: guess || 'none', top: S.threat && S.threat[0] ? S.threat[0].best : null };
     const top = S.threat[0];
     const text = describeThreat(top.best);
     const note = ok ? `Good eye: their idea is ${text}.` : `Their most dangerous idea was ${text}.`;
@@ -200,7 +203,7 @@ export async function mountPuzzles(container, opts) {
     const top = S.threat[0];
     const hit = S.threat.find((l) => l.best.slice(0, 4) === from + to);
     const ok = !!hit && cap(sc(top)) - cap(sc(hit)) <= 1.0;
-    resolveThreat(ok, from, to);
+    resolveThreat(ok, cand.san);
   }
 
   function playUci(u) {
@@ -213,6 +216,7 @@ export async function mountPuzzles(container, opts) {
   function finish(ok, note) {
     S.done = true; S.busy = false;
     saveOne(S.p.id, { ok, tries: S.tries });
+    endAttempt(S.att, ok ? 'solved' : (S.att && S.att.shown ? 'shown' : 'failed'), { firstTry: ok && !S.tries });
     msg.textContent = note;
     why.textContent = (ok ? '' : 'The idea: ') + TIPS[S.p.theme];
     const p = prog();
@@ -235,6 +239,7 @@ export async function mountPuzzles(container, opts) {
       const m = S.game.move({ from, to, promotion: promo });
       S.last = { from: m.from, to: m.to };
       S.idx++; S.hintLevel = 0; hintBox.textContent = '';
+      if (S.att) S.att.moves++;
       draw(m);
       if (S.idx >= moves.length) return finish(true, `Solved${S.tries ? ` (after ${S.tries} wrong ${S.tries === 1 ? 'try' : 'tries'})` : ' on the first try'}!`);
       msg.textContent = 'Correct. They reply…';
@@ -257,7 +262,7 @@ export async function mountPuzzles(container, opts) {
       S.last = { from: m.from, to: m.to };
       return finish(true, `Checkmate with ${m.san}: that works too. Solved!`);
     }
-    S.tries++;
+    S.tries++; S.att.tries++; S.att.wrong.push(cand.san);
     msg.textContent = `${cand.san} is not it. Try again${S.tries >= 2 ? ', or press Hint' : ''}.`;
     draw();
   }
@@ -265,6 +270,7 @@ export async function mountPuzzles(container, opts) {
   threatB.onclick = () => { if (S.phase === 'threat' && !S.busy) resolveThreat(false); };
   hintB.onclick = () => {
     if (S.done || S.busy || !S.p) return;
+    if (S.att) S.att.hints++;
     if (S.phase === 'threat') { hintBox.textContent = 'Hint: look for their checks and captures first. Which of your pieces could they attack or take?'; return; }
     const want = S.p.moves.split(' ')[S.idx];
     S.hintLevel = Math.min(3, S.hintLevel + 1);
@@ -277,6 +283,7 @@ export async function mountPuzzles(container, opts) {
   showB.onclick = () => {
     if (S.done || S.busy || !S.p) return;
     if (S.phase === 'threat') { resolveThreat(false); return; }
+    if (S.att) S.att.shown = true;
     S.busy = true;
     const moves = S.p.moves.split(' ');
     const my = S.run;
@@ -310,7 +317,7 @@ export async function mountPuzzles(container, opts) {
       weak.appendChild(b);
     });
   }
-  skipB.onclick = () => { if (S.p && !S.done) saveOne(S.p.id, { ok: false, tries: S.tries }); goNext(); };
+  skipB.onclick = () => { if (S.p && !S.done) { saveOne(S.p.id, { ok: false, tries: S.tries }); endAttempt(S.att, 'skipped'); } goNext(); };
   const goNext = () => { const n = S.i + 1; if (n >= S.list.length) { buildList(); start(0); } else start(n); };
   next.onclick = () => { S.hops = 0; goNext(); };
   sel.onchange = () => { S.hops = 0; buildList(); start(0); };

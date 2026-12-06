@@ -4,6 +4,7 @@ import { Chess } from './vendor/chess.js';
 import { LessonBoard, animOf } from './lessonboard.js';
 import { cpOf } from './feedback.js';
 import { mountPuzzles } from './puzzles.js';
+import { startAttempt, endAttempt } from './trainlog.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'chesscoach.midgame';
@@ -11,7 +12,7 @@ const KEY = 'chesscoach.midgame';
 let DATA = { lessons: [], drills: [] };
 let getEngine = () => null;
 let board = null;
-const S = { drill: null, game: null, side: 'w', busy: false, done: false, tries: 0, hintLevel: 0, hintSq: null, best: null, run: 0 };
+const S = { att: null, drill: null, game: null, side: 'w', busy: false, done: false, tries: 0, hintLevel: 0, hintSq: null, best: null, run: 0 };
 
 function loadProg() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }
 function saveProg(id, tries) {
@@ -29,7 +30,7 @@ export async function initMidgame(opts = {}) {
   mountPuzzles($('mid-puzzles'), { groups: ['mid'], title: 'Tactics from real games', intro: 'Puzzles that came out of real games played on Lichess. Pick a theme, or mix them. The first move is the opponent\'s; then it is your turn.', getEngine });
   $('mid-hint').onclick = hint;
   $('mid-restart').onclick = () => { if (S.drill) open(S.drill.id); };
-  $('mid-close').onclick = () => { $('mid-area').hidden = true; S.run++; };
+  $('mid-close').onclick = () => { endAttempt(S.att, 'left'); $('mid-area').hidden = true; S.run++; };
 }
 
 function renderLessons() {
@@ -86,6 +87,7 @@ function open(id) {
   S.run++;
   S.drill = d; S.done = false; S.busy = false; S.tries = 0; S.hintLevel = 0; S.hintSq = null; S.best = null;
   S.game = new Chess(d.fen); S.side = S.game.turn();
+  S.att = startAttempt('midgame', d.id, {});
   $('mid-area').hidden = false;
   $('mid-title').textContent = d.title;
   $('mid-prompt').textContent = d.prompt;
@@ -111,7 +113,7 @@ async function onMove(from, to) {
   if (!cand) return;
   const eng = getEngine();
   if (!eng) { $('mid-msg').textContent = 'The engine is still loading. Wait a moment and try again.'; draw(); return; }
-  S.busy = true; S.tries++;
+  S.busy = true; S.tries++; S.att.tries++; S.att.moves++;
   $('mid-msg').textContent = 'Checking…'; draw();
   const my = S.run;
   try {
@@ -138,6 +140,7 @@ async function onMove(from, to) {
     if (topScore >= 50 && mine >= 5) return solved(cand, topSan, `A winning move, but ${topSan} leads to a forced checkmate.`);
     if (behind <= 0.6) return solved(cand, topSan, behind <= 0.15 ? 'Best move.' : 'A strong move.');
     if (behind <= 1.5) return solved(cand, topSan, `A good move, but ${topSan} was stronger.`);
+    S.att.wrong.push(cand.san);
     $('mid-msg').textContent = `${cand.san} is not it: it gives up about ${Math.min(behind, 20).toFixed(1)} pawns compared with the best move. Try again, or press Hint.`;
     draw();
   } catch { S.busy = false; $('mid-msg').textContent = 'The engine did not answer. Try again.'; draw(); }
@@ -149,11 +152,13 @@ function solved(cand, topSan, note) {
   $('mid-msg').textContent = `${cand.san}: ${note}${S.tries > 1 ? ` (solved in ${S.tries} tries)` : ' (first try)'}`;
   $('mid-why').textContent = S.drill.why;
   saveProg(S.drill.id, S.tries);
+  endAttempt(S.att, 'solved', { played: cand.san, firstTry: S.tries === 1 });
   draw(null, { from: cand.from, to: cand.to });
 }
 
 async function hint() {
   if (S.done || S.busy || !S.drill) return;
+  if (S.att) S.att.hints++;
   if (S.hintLevel === 0) { S.hintLevel = 1; $('mid-hintbox').textContent = 'Hint 1: list their loose pieces, then your checks, then your captures. One of them is the answer.'; return; }
   const eng = getEngine();
   if (!eng) return;

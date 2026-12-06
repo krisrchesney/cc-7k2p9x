@@ -26,7 +26,7 @@ export function cpOf(res) {
   return res.cp;
 }
 
-// Lichess' logistic curve: centipawns -> win probability (0-100) for the side the score favours.
+// Lichess' logistic curve: centipawns -> win probability (0-100) for the side the score favors.
 export function winPct(cp) {
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
 }

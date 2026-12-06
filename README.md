@@ -10,15 +10,16 @@ A chess teaching app that runs entirely in the browser. Play bots from beginner 
 - **Midgame tab**: eight short lessons (the 3-second check, loose pieces, piece activity, king safety, winning, being behind, plans, trades) and practice positions taken from real games, where the engine checks your answer.
 - **Puzzles** (Midgame and Finish tabs): about 750 puzzles from the Lichess puzzle database (CC0), grouped by theme (forks, pins, free pieces, keep the advantage, save the game, mates, pawn and rook endings and more). Built by tools/build_puzzles.py from the start of the database file. The Midgame lessons quote numbers measured on Lichess games by tools/mine_struggles.py.
 - **Spot the threat** (Midgame tab): before solving a defensive puzzle you say what the opponent would play if it were their turn again (the engine checks you), because most real middlegame blunders miss a threat, not a hanging piece. Puzzle trainers also list the themes you miss most.
+- **Practice log** (Review tab): the Traps, Finish, Midgame and puzzle trainers keep a private record of each attempt (what you tried, wrong moves, hints, time, result). It stays on this device, can be downloaded as a file, and is included in the profile backup.
 - **Move feedback**: every move you make is labeled best, good, inaccuracy, mistake or blunder, based on how far it is from the best move available at that moment, in pawns (best: the top move or within 0.1, good: within 0.7, inaccuracy: within 1.3, mistake: within 2.5, otherwise blunder). If you are still about 5 pawns or more ahead after a move, it is Good however far it is from the best, because the win is not in doubt. A slower way to a forced mate is Good, not Best.
 - **Explanations**: for mistakes it lists exact facts (a piece left hanging, the opponent's best reply, material lost, what the engine wanted).
 - **Hints**: a nudge first, then the exact move. **Take-back** to retry a move.
 - **Move timer**: time on this move and in the game, with no time limit (can be turned off in Settings).
 - **Stalemate help**: a warning before a move that would stalemate you while you are winning, and a plain explanation (a stalemate is a draw, not a win).
 - **Openings**: the opening name shows as you play. Book moves are checked by the engine (agrees, playable, disagrees).
-- **Practice The Openings**: 27 hand-picked openings grouped by color and skill level, plus all 3,800+ named openings. Practise the main line, or let the opponent vary with sound replies from the opening book, then play on against a bot from where the book ends.
+- **Practice The Openings**: 27 hand-picked openings grouped by color and skill level, plus all 3,800+ named openings. Practice the main line, or let the opponent vary with sound replies from the opening book, then play on against a bot from where the book ends.
 - **Spaced review**: each opening card shows when it is next due. A clean run (finished, no slips, no hints, no change of line) pushes the review out 1, 3, 7, 14, then 30 days. A run with slips repeats the same gap, and giving up resets it. Openings that are due appear in a "Time to review" box at the top.
-- **Review a finished game** from a PGN or a chess.com username (games against people only; chess.com does not list bot games). Your own games are listed with filters for result, colour, opening and bot, and each row shows both openings and how long the game stayed in the book.
+- **Review a finished game** from a PGN or a chess.com username (games against people only; chess.com does not list bot games). Your own games are listed with filters for result, color, opening and bot, and each row shows both openings and how long the game stayed in the book.
 
 ## Your data stays on your device
 

@@ -1,6 +1,7 @@
 // Profile backup and import. The history lives only in this browser, so this file is how it moves between
 // phones and how it is kept safe. One file holds the name, settings, games and opening practice.
 import { localGames, localDrills, importGames, importDrills, saveJson, stamp, GAME_CAP } from './gamelog.js';
+import { trainAttempts, importTrain } from './trainlog.js';
 import { loadSettings, saveSettings } from './explain.js';
 
 const LAST_KEY = 'chesscoach.lastBackup';
@@ -15,7 +16,7 @@ export function buildProfile() {
   const settings = loadSettings();
   return {
     app: 'chess-coach', kind: 'profile', version: 1, exportedAt: new Date().toISOString(),
-    name: settings.name || '', settings, prefs, games: localGames(), drills: localDrills(),
+    name: settings.name || '', settings, prefs, games: localGames(), drills: localDrills(), training: trainAttempts(),
   };
 }
 
@@ -31,9 +32,9 @@ function cleanSettings(s) {
 }
 
 function fileKind(data) {
-  if (Array.isArray(data)) return { games: data, drills: [], settings: null, name: '' }; // the older "download games" files
+  if (Array.isArray(data)) return { games: data, drills: [], training: [], settings: null, name: '' }; // the older "download games" files
   if (data && typeof data === 'object' && data.app === 'chess-coach' && data.kind === 'profile') {
-    return { games: Array.isArray(data.games) ? data.games : [], drills: Array.isArray(data.drills) ? data.drills : [], settings: data.settings, name: String(data.name || '').slice(0, 30) };
+    return { games: Array.isArray(data.games) ? data.games : [], drills: Array.isArray(data.drills) ? data.drills : [], training: Array.isArray(data.training) ? data.training : [], settings: data.settings, name: String(data.name || '').slice(0, 30) };
   }
   return null;
 }
@@ -81,15 +82,16 @@ async function restore(file) {
   const settings = cleanSettings(k.settings);
   const ask = `Import ${goodGames} game${goodGames === 1 ? '' : 's'} and ${k.drills.length} opening practice record${k.drills.length === 1 ? '' : 's'} from this file? `
     + 'Games already on this device are kept, nothing is deleted.';
-  if (!confirm(ask)) { msg.textContent = 'Import cancelled.'; return; }
+  if (!confirm(ask)) { msg.textContent = 'Import canceled.'; return; }
   let useSettings = false;
   if (settings) useSettings = confirm(`Also use the settings${k.name ? ` and the name "${k.name}"` : ''} from the file? This replaces the settings on this device.`);
   try {
-    const g = importGames(k.games), d = importDrills(k.drills);
+    const g = importGames(k.games), d = importDrills(k.drills), tr = importTrain(k.training);
     if (useSettings) saveSettings(settings);
     const bits = [`${g.added} new game${g.added === 1 ? '' : 's'}`];
     if (g.updated) bits.push(`${g.updated} updated`);
     if (d.added) bits.push(`${d.added} opening practice record${d.added === 1 ? '' : 's'}`);
+    if (tr) bits.push(`${tr} practice attempt${tr === 1 ? '' : 's'}`);
     if (g.skipped || d.skipped) bits.push(`${g.skipped + d.skipped} skipped (not valid)`);
     if (g.dropped) bits.push(`the oldest ${g.dropped} dropped to stay under the ${GAME_CAP}-game limit`);
     msg.textContent = 'Imported: ' + bits.join(', ') + '. Reloading…';

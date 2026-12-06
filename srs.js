@@ -28,9 +28,9 @@ export function schedule(records) {
   return by;
 }
 
-// 'new' (never practised), 'due' (time to review), or 'later' with a text like "in 3 days".
+// 'new' (never practiced), 'due' (time to review), or 'later' with a text like "in 3 days".
 export function status(s, now = Date.now()) {
-  if (!s) return { state: 'new', text: 'Not practised yet' };
+  if (!s) return { state: 'new', text: 'Not practiced yet' };
   if (s.due <= now) return { state: 'due', text: 'Due now' };
   const days = Math.ceil((s.due - now) / DAY);
   return { state: 'later', text: days <= 1 ? 'Due tomorrow' : `Due in ${days} days` };

@@ -56,7 +56,7 @@ export function describeMove(fen, uci, color, pv = []) {
     if (hits.length) reasons.push(`attacks their ${NAME[hits[0].type]} on ${hits[0].square}`);
   }
   // No "sets up X" claims: they depend on the opponent's reply, which a bot may not play. Only facts about the move itself.
-  // Quiet-move reasons that can be checked exactly: open file, centre, activity.
+  // Quiet-move reasons that can be checked exactly: open file, center, activity.
   if (reasons.length < 2 && (mv.piece === 'r' || mv.piece === 'q')) {
     const file = mv.to[0];
     let own = 0, theirs = 0;
@@ -68,7 +68,7 @@ export function describeMove(fen, uci, color, pv = []) {
     const opened = openedLine(fen, after, mv, color);
     if (opened) reasons.push(opened);
   }
-  if (reasons.length < 2 && mv.piece === 'p' && ['d4', 'e4', 'd5', 'e5'].includes(mv.to)) reasons.push('claims space in the centre');
+  if (reasons.length < 2 && mv.piece === 'p' && ['d4', 'e4', 'd5', 'e5'].includes(mv.to)) reasons.push('claims space in the center');
   if (reasons.length < 2 && mv.piece !== 'p' && mv.piece !== 'k') {
     const gain = activity(fen, after, mv, color);
     if (gain) reasons.push(gain);

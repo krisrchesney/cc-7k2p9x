@@ -47,8 +47,8 @@
   "trigger": 2,
   "intro": "The fastest possible checkmate: two moves. It only happens when White moves both pawns that guard the king's diagonal.",
   "notes": {
-   "0": "f3 does nothing for development and opens the line from e1 towards h4.",
-   "1": "Black takes space in the centre, which also opens the queen's way to the h4 square.",
+   "0": "f3 does nothing for development and opens the line from e1 toward h4.",
+   "1": "Black takes space in the center, which also opens the queen's way to the h4 square.",
    "2": "g4 finishes opening the diagonal. White's own pawns have left the king with no cover.",
    "3": "Checkmate. Nothing can block on f2 or g3, no piece can take the queen, and the king's escape squares are filled with its own pieces."
   },
@@ -149,7 +149,7 @@
  {
   "id": "petroff-trap",
   "name": "Petroff Queen Trap",
-  "opening": "Petroff Defence",
+  "opening": "Petroff Defense",
   "level": "improving",
   "victim": "b",
   "moves": [
@@ -284,8 +284,8 @@
  },
  {
   "id": "dutch-qh5",
-  "name": "Dutch Defence Qh5 Mate",
-  "opening": "Dutch Defence",
+  "name": "Dutch Defense Qh5 Mate",
+  "opening": "Dutch Defense",
   "level": "improving",
   "victim": "b",
   "moves": [
@@ -304,7 +304,7 @@
   "trigger": 7,
   "intro": "Black pushes pawns to chase White's bishop, but the pawns leave Black's own king with no cover on the h5-e8 diagonal.",
   "notes": {
-   "1": "The Dutch Defence: Black takes control of e4 with the f-pawn.",
+   "1": "The Dutch Defense: Black takes control of e4 with the f-pawn.",
    "2": "The bishop pins the knight and attacks f6.",
    "3": "h6 attacks the bishop.",
    "5": "g5 attacks the bishop again, and weakens the king's diagonal.",

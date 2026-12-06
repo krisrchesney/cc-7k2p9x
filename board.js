@@ -1,6 +1,6 @@
 import { Chess } from './vendor/chess.js';
 
-// Solid glyphs for both sides; colour and outline come from CSS (outline glyphs vanish on light squares).
+// Solid glyphs for both sides; color and outline come from CSS (outline glyphs vanish on light squares).
 const SOLID = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟︎' };
 
 // Draw a board into `el`.

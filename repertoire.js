@@ -12,33 +12,33 @@ const L = (s) => s.trim().split(/\s+/);
 // For each opening: what you are trying to achieve (plan) and what to be careful about (watch).
 // These are general guidelines, not exact theory.
 const NOTES = {
-  'w-italian': { plan: 'Develop quickly, aim your bishop at f7 and castle. Then build the centre with c3 and d3 (or d4).', watch: 'Keep your bishop from being trapped by ...a6 and ...b5, and watch for ...d5 breaks.' },
+  'w-italian': { plan: 'Develop quickly, aim your bishop at f7 and castle. Then build the center with c3 and d3 (or d4).', watch: 'Keep your bishop from being trapped by ...a6 and ...b5, and watch for ...d5 breaks.' },
   'w-london': { plan: 'Pawns on d4, e3 and c3, bishop out to f4 before ...e6, knights to f3 and d2. Later play for e4 or a kingside attack.', watch: 'If Black plays ...c5 and ...Qb6, guard your b2 pawn instead of ignoring it.' },
-  'w-scotch': { plan: 'Open the centre at once, trade pawns on d4 and get your pieces active. Look for e5 pushes that gain space.', watch: 'Watch for ...Bb4+ and early queen trades that blunt your attack.' },
-  'w-ruy': { plan: 'Pressure the knight on c6 that guards e5, castle, then build the centre with c3 and d4. A slow, strategic fight.', watch: 'Know where your bishop retreats (b3) when Black plays ...b5 and ...d5 ideas.' },
-  'w-qg': { plan: 'Offer c4 to pull Black\'s centre pawn away. Develop Nc3, Nf3, Bg5, play e3 and castle, then use your extra space.', watch: 'Do not rush to win material. Finish developing first.' },
-  'w-english': { plan: 'Control d5 from the side with c4, fianchetto with g3 and Bg2, castle, and pick a centre plan after seeing Black\'s setup.', watch: 'If Black mirrors with ...e5, keep your knights flexible and watch the d5 square.' },
+  'w-scotch': { plan: 'Open the center at once, trade pawns on d4 and get your pieces active. Look for e5 pushes that gain space.', watch: 'Watch for ...Bb4+ and early queen trades that blunt your attack.' },
+  'w-ruy': { plan: 'Pressure the knight on c6 that guards e5, castle, then build the center with c3 and d4. A slow, strategic fight.', watch: 'Know where your bishop retreats (b3) when Black plays ...b5 and ...d5 ideas.' },
+  'w-qg': { plan: 'Offer c4 to pull Black\'s center pawn away. Develop Nc3, Nf3, Bg5, play e3 and castle, then use your extra space.', watch: 'Do not rush to win material. Finish developing first.' },
+  'w-english': { plan: 'Control d5 from the side with c4, fianchetto with g3 and Bg2, castle, and pick a center plan after seeing Black\'s setup.', watch: 'If Black mirrors with ...e5, keep your knights flexible and watch the d5 square.' },
   'b-scandi': { plan: 'Take the e4 pawn with your queen, tuck it away on a5, then develop Nf6, c6, Bf5 and e6 and castle.', watch: 'Do not move the queen again and again. Develop your minor pieces first.' },
-  'b-twoknights': { plan: 'Develop both knights, castle with ...Be7 and ...O-O, then break in the centre with ...d5 at the right moment.', watch: 'The f7 square is a target. Keep it protected while your king is still in the centre.' },
-  'b-caro': { plan: 'Support ...d5 with ...c6, trade the centre pawn, get your light bishop out to f5 or g4 before ...e6, then castle.', watch: 'Do not lock in the light bishop with ...e6 before it has come out.' },
+  'b-twoknights': { plan: 'Develop both knights, castle with ...Be7 and ...O-O, then break in the center with ...d5 at the right moment.', watch: 'The f7 square is a target. Keep it protected while your king is still in the center.' },
+  'b-caro': { plan: 'Support ...d5 with ...c6, trade the center pawn, get your light bishop out to f5 or g4 before ...e6, then castle.', watch: 'Do not lock in the light bishop with ...e6 before it has come out.' },
   'b-qgd': { plan: 'Keep a firm pawn on d5 with ...e6, develop Nf6 and Be7, castle, then free your game with ...c5 or ...e5.', watch: 'Your light bishop is hard to develop. Plan ...b6 and ...Bb7, or the ...c5 break.' },
   'b-slav': { plan: 'Support d5 with ...c6 and get your light bishop to f5 before playing ...e6. Only take on c4 if you can keep the pawn safe.', watch: 'Do not lock the bishop in with ...e6 before it is out.' },
-  'b-french': { plan: 'Build a pawn chain with ...e6 and ...d5 and hit White\'s centre with ...c5. Work out how to free your light bishop.', watch: 'The bishop on c8 can feel bad. Plan ...b6 or ...c5 early.' },
-  'b-najdorf': { plan: 'Fight for the centre with ...cxd4, play ...a6 to stop pieces landing on b5, then ...e5 or ...e6 and counter-attack.', watch: 'White often attacks your king. Know where it is safest before lines open.' },
-  'w-vienna': { plan: 'Develop with Nc3, then strike with f4 to open the f-file and the centre. Castle soon so your king is safe.', watch: 'After ...d5 and ...Nxe4, do not rush: develop your pieces and keep an eye on the e4 knight.' },
+  'b-french': { plan: 'Build a pawn chain with ...e6 and ...d5 and hit White\'s center with ...c5. Work out how to free your light bishop.', watch: 'The bishop on c8 can feel bad. Plan ...b6 or ...c5 early.' },
+  'b-najdorf': { plan: 'Fight for the center with ...cxd4, play ...a6 to stop pieces landing on b5, then ...e5 or ...e6 and counter-attack.', watch: 'White often attacks your king. Know where it is safest before lines open.' },
+  'w-vienna': { plan: 'Develop with Nc3, then strike with f4 to open the f-file and the center. Castle soon so your king is safe.', watch: 'After ...d5 and ...Nxe4, do not rush: develop your pieces and keep an eye on the e4 knight.' },
   'w-fourknights': { plan: 'Develop all four minor pieces, pin the c6 knight with Bb5, castle and then play d3 and Bg5 to add pressure.', watch: 'Watch for ...Nd4 ideas and keep your pieces protected.' },
   'w-colle': { plan: 'Build the pawn pair d4 and e3, develop Nf3, Bd3 and Nbd2, castle, then push e4 to open the game for your pieces.', watch: 'If Black plays ...c5 early, be ready to trade on c5 and then take space with e4.' },
-  'w-alapin': { plan: 'Play c3 and d4 to take the centre. Trade off Black\'s centre pawn, develop calmly and castle.', watch: 'Do not let Black take your d4 pawn without a plan. Support it with Nf3 and the c3 pawn.' },
+  'w-alapin': { plan: 'Play c3 and d4 to take the center. Trade off Black\'s center pawn, develop calmly and castle.', watch: 'Do not let Black take your d4 pawn without a plan. Support it with Nf3 and the c3 pawn.' },
   'w-catalan': { plan: 'Fianchetto with g3 and Bg2, castle, and press on the queenside and the long diagonal. Win the c4 pawn back at a good moment.', watch: 'Do not hurry to recapture on c4. Make sure your pieces are developed first.' },
   'w-caroadv': { plan: 'Gain space with e5, develop Nf3, Be2 and Be3, and use your space edge. Support the d4 pawn.', watch: 'Black attacks your pawn chain with ...c5. Keep d4 protected and avoid weakening your king.' },
   'b-philidor': { plan: 'Hold e5 with ...d6, develop Nf6 and Nbd7, castle, and wait for a good moment to break with ...exd4 or ...c6.', watch: 'Your position is a bit cramped. Do not get squeezed: find the right time to free it with a pawn break.' },
-  'b-petrov': { plan: 'Counter-attack with ...Nf6, win the e4 pawn back with ...Nxe4, then play ...d5 to get an equal centre.', watch: 'Do not take on e4 too early. Play ...d6 first so the knight is safe.' },
-  'b-qga': { plan: 'Take the pawn, then give it back at the right moment while you develop and play ...c5 and ...a6 for freedom.', watch: 'If you try to keep the extra pawn at all costs, White gets a big centre and strong play.' },
-  'b-pirc': { plan: 'Let White build a big centre, fianchetto your bishop, castle, then strike with ...c5 or ...e5 and pressure the centre.', watch: 'White may attack your king with pawns. Know when to counter in the centre.' },
+  'b-petrov': { plan: 'Counter-attack with ...Nf6, win the e4 pawn back with ...Nxe4, then play ...d5 to get an equal center.', watch: 'Do not take on e4 too early. Play ...d6 first so the knight is safe.' },
+  'b-qga': { plan: 'Take the pawn, then give it back at the right moment while you develop and play ...c5 and ...a6 for freedom.', watch: 'If you try to keep the extra pawn at all costs, White gets a big center and strong play.' },
+  'b-pirc': { plan: 'Let White build a big center, fianchetto your bishop, castle, then strike with ...c5 or ...e5 and pressure the center.', watch: 'White may attack your king with pawns. Know when to counter in the center.' },
   'b-dutch': { plan: 'Take control of e4 with ...f5, develop Nf6 and Be7, castle early, and prepare ...d6 and ...Qe8.', watch: 'The f5 pawn weakens your king and the e6 pawn. Castle quickly and avoid early adventures.' },
   'b-nimzo': { plan: 'Pin the c3 knight, fight for e4, castle and decide when to give up the bishop pair for a better structure.', watch: 'Do not trade your bishop on c3 without a reason. Make sure the doubled pawns really help you.' },
-  'b-grunfeld': { plan: 'Allow White a big centre, then undermine it with ...Nxc3, ...Bg7 and ...c5, using your active pieces.', watch: 'White\'s centre is strong. If you do not pressure it, you get squeezed.' },
-  'b-kid': { plan: 'Let White build a big centre, castle, then hit it with ...e5 or ...c5 and attack on the kingside.', watch: 'If you play too slowly, White can storm you on the queenside. Keep your own counterplay going.' },
+  'b-grunfeld': { plan: 'Allow White a big center, then undermine it with ...Nxc3, ...Bg7 and ...c5, using your active pieces.', watch: 'White\'s center is strong. If you do not pressure it, you get squeezed.' },
+  'b-kid': { plan: 'Let White build a big center, castle, then hit it with ...e5 or ...c5 and attack on the kingside.', watch: 'If you play too slowly, White can storm you on the queenside. Keep your own counterplay going.' },
 };
 
 export const REPERTOIRE = [
@@ -134,7 +134,7 @@ export const REPERTOIRE = [
   },
   {
     id: 'w-alapin', color: 'w', level: 'improving', style: 'Solid', name: 'Sicilian Defense: Alapin', eco: 'B22',
-    blurb: 'Against the Sicilian, play c3 and d4 to build a big centre instead of walking into heavy theory.',
+    blurb: 'Against the Sicilian, play c3 and d4 to build a big center instead of walking into heavy theory.',
     moves: L('e4 c5 c3 d5 exd5 Qxd5 d4 Nf6 Nf3 e6 Be2 Nc6 O-O Be7'),
   },
   {
@@ -166,7 +166,7 @@ export const REPERTOIRE = [
   },
   {
     id: 'b-pirc', color: 'b', level: 'improving', style: 'Flexible', name: 'Pirc Defense: Classical Variation', eco: 'B08',
-    blurb: 'Let White take the centre, then attack it with your fianchettoed bishop and ...c5 or ...e5 breaks.',
+    blurb: 'Let White take the center, then attack it with your fianchettoed bishop and ...c5 or ...e5 breaks.',
     moves: L('e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2 O-O O-O Bg4 Be3 Nc6'),
   },
   {
@@ -181,7 +181,7 @@ export const REPERTOIRE = [
   },
   {
     id: 'b-grunfeld', color: 'b', level: 'club', style: 'Dynamic', name: 'Grünfeld Defense: Exchange Variation', eco: 'D85',
-    blurb: 'Let White build a big centre, then attack it with pieces and ...c5. White gets space, you get activity.',
+    blurb: 'Let White build a big center, then attack it with pieces and ...c5. White gets space, you get activity.',
     moves: L('d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Nf3 c5 Be3 Qa5'),
   },
 ];

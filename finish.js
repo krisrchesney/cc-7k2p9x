@@ -1,8 +1,9 @@
 // Finish tab: win a won ending quickly, hold a drawn or lost one, and find the move without stalemating.
-// Data is in data/finish.json. The engine plays the other side and checks your defence.
+// Data is in data/finish.json. The engine plays the other side and checks your defense.
 import { Chess } from './vendor/chess.js';
 import { LessonBoard, animOf } from './lessonboard.js';
 import { cpOf } from './feedback.js';
+import { startAttempt, endAttempt } from './trainlog.js';
 import { mountPuzzles } from './puzzles.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,7 +13,7 @@ const BOT = { movetime: 250 };
 let DATA = { win: [], save: [], find: [] };
 let getEngine = () => null;
 let board = null;
-const S = { drill: null, kind: null, game: null, side: 'w', userMoves: 0, hints: 0, hintLevel: 0, hintSq: null, busy: false, done: false, run: 0, last: null, timer: null, startFen: null };
+const S = { att: null, drill: null, kind: null, game: null, side: 'w', userMoves: 0, hints: 0, hintLevel: 0, hintSq: null, busy: false, done: false, run: 0, last: null, timer: null, startFen: null };
 
 function loadProg() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }
 function saveProg(id, value) {
@@ -29,7 +30,7 @@ export async function initFinish(opts = {}) {
   $('finish-hint').onclick = hint;
   $('finish-restart').onclick = () => { if (S.drill) open(S.kind, S.drill.id); };
   $('finish-back').onclick = takeBack;
-  $('finish-close').onclick = () => { $('finish-area').hidden = true; S.run++; clearTimeout(S.timer); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('finish-close').onclick = () => { endAttempt(S.att, 'left'); $('finish-area').hidden = true; S.run++; clearTimeout(S.timer); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 }
 
 function renderLists() {
@@ -50,7 +51,7 @@ function renderLists() {
         t.textContent = kind === 'win' ? `Best: ${best} moves` : 'Done';
         tags.appendChild(t);
       }
-      const go = document.createElement('button'); go.className = 'primary'; go.textContent = kind === 'find' ? 'Try it' : 'Practise';
+      const go = document.createElement('button'); go.className = 'primary'; go.textContent = kind === 'find' ? 'Try it' : 'Practice';
       go.onclick = () => open(kind, d.id);
       card.append(name, goal, tags, go);
       box.appendChild(card);
@@ -67,6 +68,8 @@ function open(kind, id) {
   S.run++; clearTimeout(S.timer);
   S.drill = d; S.kind = kind; S.done = false; S.busy = false; S.userMoves = 0; S.hints = 0; S.hintLevel = 0; S.hintSq = null; S.last = null;
   S.game = new Chess(d.fen); S.startFen = d.fen;
+  S.att = startAttempt('finish', d.id, { kind, par: d.par || null });
+  S.att.line = [];
   S.side = kind === 'save' ? d.side : S.game.turn();
   $('finish-area').hidden = false;
   $('finish-title').textContent = d.title;
@@ -102,33 +105,34 @@ async function onMove(from, to) {
   const m = S.game.move({ from, to, promotion: promo });
   S.last = { from: m.from, to: m.to };
   S.userMoves++; S.hintLevel = 0; S.hintSq = null; $('finish-hintbox').textContent = '';
+  S.att.moves++; if (S.att.line.length < 80) S.att.line.push(m.san);
   draw(m);
   if (S.kind === 'win') return afterWinMove(m);
   return afterSaveMove(m, before);
 }
 
-function endNow(text) { S.done = true; S.busy = false; $('finish-msg').textContent = text; draw(); updateStatus(); }
+function endNow(text, result = 'done') { endAttempt(S.att, result, { userMoves: S.userMoves }); S.done = true; S.busy = false; $('finish-msg').textContent = text; draw(); updateStatus(); }
 
 function afterWinMove(m) {
   const d = S.drill;
   if (S.game.isCheckmate()) {
     const over = S.userMoves - d.par;
-    const grade = over <= 1 ? 'Excellent: right on target.' : over <= 4 ? 'Good: only a few moves over the target.' : `That works, but a good target is ${d.par} moves. Practise again with the tips.`;
+    const grade = over <= 1 ? 'Excellent: right on target.' : over <= 4 ? 'Good: only a few moves over the target.' : `That works, but a good target is ${d.par} moves. Practice again with the tips.`;
     saveProg(d.id, S.userMoves);
-    return endNow(`Checkmate in ${S.userMoves} moves. ${grade}`);
+    return endNow(`Checkmate in ${S.userMoves} moves. ${grade}`, 'mate');
   }
-  if (S.game.isStalemate()) return endNow('Stalemate: a draw. Their king had no legal move but was not in check. Press Restart and keep a square free for their king until the final move.');
-  if (S.game.isDraw()) return endNow('That is a draw. Press Restart to try again.');
-  if (S.userMoves >= 60) return endNow('Too many moves for this ending. Look at the tips and try again.');
+  if (S.game.isStalemate()) return endNow('Stalemate: a draw. Their king had no legal move but was not in check. Press Restart and keep a square free for their king until the final move.', 'stalemate');
+  if (S.game.isDraw()) return endNow('That is a draw. Press Restart to try again.', 'draw');
+  if (S.userMoves >= 60) return endNow('Too many moves for this ending. Look at the tips and try again.', 'too-long');
   botMove();
 }
 
 async function afterSaveMove(m, before) {
   const d = S.drill;
   if (S.game.isGameOver() || S.game.isDraw()) {
-    if (S.game.isCheckmate()) return endNow('You were checkmated. Press Restart and try again.');
+    if (S.game.isCheckmate()) return endNow('You were checkmated. Press Restart and try again.', 'lost');
     saveProg(d.id, true);
-    return endNow('Drawn. You held it. That is the result you wanted.');
+    return endNow('Drawn. You held it. That is the result you wanted.', 'held');
   }
   const eng = getEngine();
   S.busy = true; draw();
@@ -146,6 +150,7 @@ async function afterSaveMove(m, before) {
         let bestSan = null;
         try { const g = new Chess(before); const u = bestUci; bestSan = g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san; } catch { /* no hint */ }
         S.busy = false;
+        S.att.tries++; S.att.wrong.push(m.san);
         $('finish-msg').textContent = `${m.san} lets them win.${bestSan ? ` The move that held the draw was ${bestSan}.` : ''} Press Take back and try again.`;
         draw(); updateStatus();
         return;
@@ -155,7 +160,7 @@ async function afterSaveMove(m, before) {
   if (my !== S.run) return;
   if (S.userMoves >= d.par) {
     saveProg(d.id, true);
-    return endNow(`You held the draw for ${d.par} moves. That is exactly how it is done.`);
+    return endNow(`You held the draw for ${d.par} moves. That is exactly how it is done.`, 'held');
   }
   S.busy = false;
   botMove();
@@ -173,10 +178,10 @@ async function botMove() {
     S.last = { from: m.from, to: m.to };
     S.busy = false;
     draw(m);
-    if (S.game.isCheckmate()) return endNow('You were checkmated. Press Restart and try again.');
+    if (S.game.isCheckmate()) return endNow('You were checkmated. Press Restart and try again.', 'lost');
     if (S.game.isStalemate() || S.game.isDraw()) {
-      if (S.kind === 'save') { saveProg(S.drill.id, true); return endNow('Drawn. You held it.'); }
-      return endNow('That is a draw. Press Restart to try again.');
+      if (S.kind === 'save') { saveProg(S.drill.id, true); return endNow('Drawn. You held it.', 'held'); }
+      return endNow('That is a draw. Press Restart to try again.', 'draw');
     }
     $('finish-msg').textContent = `${m.san}. Your move.`;
     updateStatus();
@@ -189,6 +194,7 @@ function takeBack() {
   if (S.game.turn() !== S.side) { if (h < 1) return; S.game.undo(); } // their reply is not on the board yet
   else { if (h < 2) return; S.game.undo(); S.game.undo(); }
   S.userMoves = Math.max(0, S.userMoves - 1);
+  S.att.takebacks = (S.att.takebacks || 0) + 1;
   S.last = null; S.hintLevel = 0; S.hintSq = null; $('finish-hintbox').textContent = '';
   $('finish-msg').textContent = 'Taken back. Try a different move.';
   draw(); updateStatus();
@@ -205,8 +211,10 @@ function answerFind(cand) {
   if (good.includes(cand.san)) {
     S.game.move(cand.san); S.last = { from: cand.from, to: cand.to };
     saveProg(d.id, true);
-    return endNow(`Correct: ${cand.san}. ${d.why}${stale.length ? ` (Stalemating moves here: ${stale.join(', ')}.)` : ''}`);
+    S.att.moves++;
+    return endNow(`Correct: ${cand.san}. ${d.why}${stale.length ? ` (Stalemating moves here: ${stale.join(', ')}.)` : ''}`, 'solved');
   }
+  S.att.tries++; S.att.wrong.push(cand.san);
   const g = new Chess(S.game.fen()); g.move(cand.san);
   if (g.isStalemate()) { $('finish-msg').textContent = `${cand.san} is stalemate: a draw. Try again.`; }
   else $('finish-msg').textContent = `${cand.san} is not the move. Try again, or press Hint.`;
@@ -216,6 +224,7 @@ function answerFind(cand) {
 async function hint() {
   const d = S.drill;
   if (S.done || S.busy || !d) return;
+  if (S.att) S.att.hints++;
   const tips = d.tips || [];
   if (S.kind === 'find') {
     const g = new Chess(S.game.fen());
