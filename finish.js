@@ -83,10 +83,10 @@ const flipped = () => S.side === 'b';
 function draw(m) { board.show({ fen: S.game.fen(), side: S.done || S.busy ? null : S.side, flipped: flipped(), last: S.last, hint: S.hintLevel === 2 ? S.hintSq : null, anim: animOf(m) }); }
 function updateStatus() {
   const d = S.drill;
-  $('finish-status').textContent = S.kind === 'win' ? `Your moves: ${S.userMoves} (best possible ${d.par})`
+  $('finish-status').textContent = S.kind === 'win' ? `Your moves: ${S.userMoves} (a good target is ${d.par})`
     : S.kind === 'save' ? `Moves held: ${S.userMoves} of ${d.par}` : '';
   $('finish-hint').disabled = S.done || S.busy;
-  $('finish-back').disabled = S.done || S.busy || S.game.history().length < 2;
+  $('finish-back').disabled = S.done || S.busy || S.game.history().length < (S.game.turn() === S.side ? 2 : 1);
 }
 
 // ---- the player's move ----
@@ -111,7 +111,7 @@ function afterWinMove(m) {
   const d = S.drill;
   if (S.game.isCheckmate()) {
     const over = S.userMoves - d.par;
-    const grade = over <= 1 ? 'Excellent: that is as fast as it can be.' : over <= 4 ? 'Good: only a few moves slower than the fastest way.' : `That works, but the fastest way takes ${d.par}. Practise again with the tips.`;
+    const grade = over <= 1 ? 'Excellent: right on target.' : over <= 4 ? 'Good: only a few moves over the target.' : `That works, but a good target is ${d.par} moves. Practise again with the tips.`;
     saveProg(d.id, S.userMoves);
     return endNow(`Checkmate in ${S.userMoves} moves. ${grade}`);
   }
@@ -130,14 +130,17 @@ async function afterSaveMove(m, before) {
   }
   const eng = getEngine();
   S.busy = true; draw();
+  const my = S.run;
   if (eng) {
     // Did that move keep the draw? Compare the position after it, from the defender's side.
     try {
       const r = await eng.analyse(S.game.fen(), 11);
+      if (my !== S.run) return;
       const c = cpOf(r);
       const mine = c === null ? 0 : (S.side === 'w' ? 1 : -1) * c;
       if (mine <= -300) {
         const bestUci = (await eng.analyse(before, 11)).best;
+        if (my !== S.run) return;
         let bestSan = null;
         try { const g = new Chess(before); const u = bestUci; bestSan = g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san; } catch { /* no hint */ }
         S.busy = false;
@@ -147,6 +150,7 @@ async function afterSaveMove(m, before) {
       }
     } catch { /* carry on without the check */ }
   }
+  if (my !== S.run) return;
   if (S.userMoves >= d.par) {
     saveProg(d.id, true);
     return endNow(`You held the draw for ${d.par} moves. That is exactly how it is done.`);
@@ -180,8 +184,8 @@ async function botMove() {
 function takeBack() {
   if (S.busy || S.done) return;
   const h = S.game.history().length;
-  if (h < 2) return;
-  S.game.undo(); S.game.undo();
+  if (S.game.turn() !== S.side) { if (h < 1) return; S.game.undo(); } // their reply is not on the board yet
+  else { if (h < 2) return; S.game.undo(); S.game.undo(); }
   S.userMoves = Math.max(0, S.userMoves - 1);
   S.last = null; S.hintLevel = 0; S.hintSq = null; $('finish-hintbox').textContent = '';
   $('finish-msg').textContent = 'Taken back. Try a different move.';
@@ -225,8 +229,10 @@ async function hint() {
   const eng = getEngine();
   if (!eng) return;
   S.busy = true; updateStatus();
+  const my = S.run;
   try {
     const r = await eng.analyse(S.game.fen(), 12);
+    if (my !== S.run) return;
     const u = r.best;
     if (u) {
       const g = new Chess(S.game.fen());

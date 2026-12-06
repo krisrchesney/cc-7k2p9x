@@ -154,7 +154,9 @@ async function hint() {
   if (S.hintLevel === 0) { S.hintLevel = 1; $('mid-hintbox').textContent = 'Hint 1: list their loose pieces, then your checks, then your captures. One of them is the answer.'; return; }
   const eng = getEngine();
   if (!eng) return;
+  const my = S.run;
   const lines = S.best || await eng.analyseMulti(S.game.fen(), 14, 4);
+  if (my !== S.run) return;
   const u = lines[0] && lines[0].best;
   if (!u) return;
   S.hintLevel = 2; S.hintSq = [u.slice(0, 2), u.slice(2, 4)];

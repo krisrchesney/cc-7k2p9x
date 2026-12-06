@@ -39,6 +39,7 @@ export class LessonBoard {
     if (this.selected && this.targets.includes(name)) {
       const from = this.selected;
       this.selected = null; this.targets = [];
+      this.draw();
       this.onMove(from, name);
       return;
     }

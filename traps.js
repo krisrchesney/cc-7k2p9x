@@ -183,7 +183,11 @@ async function attemptSpot(cand) {
   }
   let ok = t.safe.includes(san), why = '';
   if (!ok) {
+    S.busy = true; $('trap-msg').textContent = 'Checking…'; drawPlay(null);
+    const my = S.run;
     const check = await engineCheck(san, bait);
+    if (my !== S.run) return;
+    S.busy = false;
     if (check === null) ok = true; // no engine: it is not the trap move, so accept it
     else { ok = check.ok; why = check.text; }
   }

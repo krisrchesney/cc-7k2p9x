@@ -1,8 +1,11 @@
 {
  "win": [
   {
-   "id": "kq-mate", "title": "King and queen against king", "fen": "8/8/8/3k4/8/8/8/Q3K3 w - - 0 1", "par": 8,
-   "goal": "Checkmate. Best possible is 8 moves.",
+   "id": "kq-mate",
+   "title": "King and queen against king",
+   "fen": "8/8/8/3k4/8/8/8/Q3K3 w - - 0 1",
+   "par": 8,
+   "goal": "Checkmate. A good target is 8 moves.",
    "tips": [
     "Use the queen to shrink the box around their king. Put it a knight's move away so the king cannot touch it.",
     "The queen cannot mate alone. Walk your king up beside it.",
@@ -10,8 +13,11 @@
    ]
   },
   {
-   "id": "kr-mate", "title": "King and rook against king", "fen": "8/8/8/3k4/8/8/8/R3K3 w - - 0 1", "par": 18,
-   "goal": "Checkmate. Best possible is 18 moves.",
+   "id": "kr-mate",
+   "title": "King and rook against king",
+   "fen": "8/8/8/3k4/8/8/8/R3K3 w - - 0 1",
+   "par": 18,
+   "goal": "Checkmate. A good target is 18 moves.",
    "tips": [
     "Use the rook to cut the king off along a row, then walk your king up to face theirs with one square between (the opposition).",
     "When the kings face each other, a rook check on the edge pushes them back one row. Repeat until the edge, then mate.",
@@ -19,8 +25,11 @@
    ]
   },
   {
-   "id": "rr-mate", "title": "Two rooks against king", "fen": "8/8/4k3/8/8/8/8/R3K2R w - - 0 1", "par": 11,
-   "goal": "Checkmate. Best possible is 11 moves.",
+   "id": "rr-mate",
+   "title": "Two rooks against king",
+   "fen": "8/8/4k3/8/8/8/8/R3K2R w - - 0 1",
+   "par": 11,
+   "goal": "Checkmate. A good target is 11 moves.",
    "tips": [
     "The ladder: one rook checks along a row, the other goes one row further on and checks. Their king runs out of rows.",
     "Keep the rooks far apart and on different rows so the king cannot attack one.",
@@ -28,18 +37,25 @@
    ]
   },
   {
-   "id": "kp-promote", "title": "Win with a king and a pawn", "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1", "par": 14,
-   "goal": "Promote the pawn and checkmate. Best possible is 14 moves.",
+   "id": "kp-promote",
+   "title": "Win with a king and a pawn",
+   "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+   "par": 14,
+   "goal": "Promote the pawn and checkmate. A good target is 14 moves.",
    "tips": [
     "Your king goes in front of the pawn. If their king stands in front of your pawn instead, the game is only a draw.",
     "Keep your king one row ahead of the pawn, and push the pawn only when it is safe.",
-    "When you promote, pick a queen unless it would stalemate them; then mate with the king's help."
+    "When you promote, you get a queen, so check that it does not stalemate them, then mate with the king's help."
    ]
   }
  ],
  "save": [
   {
-   "id": "hold-opposition", "title": "Hold a draw against a pawn (opposition)", "fen": "8/8/8/8/4k3/8/4P3/4K3 b - - 0 1", "side": "b", "par": 12,
+   "id": "hold-opposition",
+   "title": "Hold a draw against a pawn (opposition)",
+   "fen": "8/8/8/8/4k3/8/4P3/4K3 b - - 0 1",
+   "side": "b",
+   "par": 12,
    "goal": "You are Black. Stay in front of the pawn and hold the draw for 12 moves.",
    "tips": [
     "Keep your king directly in front of their pawn, ideally face to face with their king (the opposition).",
@@ -48,7 +64,11 @@
    ]
   },
   {
-   "id": "hold-opposition-2", "title": "Hold a draw: their move first", "fen": "8/8/8/3k4/8/8/3P4/3K4 w - - 0 1", "side": "b", "par": 12,
+   "id": "hold-opposition-2",
+   "title": "Hold a draw: their move first",
+   "fen": "8/8/8/3k4/8/8/3P4/3K4 w - - 0 1",
+   "side": "b",
+   "par": 12,
    "goal": "You are Black. Hold the draw for 12 moves.",
    "tips": [
     "Their pawn needs help from the king. Your job is to stand in the way of their king.",
@@ -59,24 +79,35 @@
  ],
  "find": [
   {
-   "id": "no-stalemate-1", "title": "Mate, don't stalemate (1)", "fen": "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
+   "id": "no-stalemate-1",
+   "title": "Mate, don't stalemate (1)",
+   "fen": "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
    "prompt": "White to move. Checkmate in one. Careful: one tempting queen move is stalemate.",
    "why": "Qg7 is mate because your king guards the queen. A queen next to their king that leaves no moves and no check is a stalemate: a draw you wanted to win."
   },
   {
-   "id": "no-stalemate-2", "title": "Mate, don't stalemate (2)", "fen": "k7/8/2K5/8/8/8/1Q6/8 w - - 0 1",
+   "id": "no-stalemate-2",
+   "title": "Mate, don't stalemate (2)",
+   "fen": "k7/8/2K5/8/8/8/1Q6/8 w - - 0 1",
    "prompt": "White to move. Checkmate in one. The wrong queen move ends the game in a draw.",
    "why": "Qb7 is check and the king has nowhere to go. Qb6 leaves the king with no moves but not in check: stalemate."
   },
   {
-   "id": "no-stalemate-3", "title": "Mate, don't stalemate (3)", "fen": "8/8/8/8/8/2K5/1Q6/k7 w - - 0 1",
-   "prompt": "White to move. Mate in one, but beware of moves that leave them with no legal move.",
-   "why": "Kc2 or Kb3 gives checkmate with your queen guarded. Taking the king's last squares with the queen (Qb3, Qc2) leaves it with no legal move and no check: stalemate."
+   "id": "no-stalemate-3",
+   "title": "Mate, don't stalemate (3)",
+   "fen": "8/8/8/8/8/6K1/5Q2/7k w - - 0 1",
+   "prompt": "White to move. Mate in one, but beware: most queen moves here leave them with no legal move and no check.",
+   "why": "Qg2, Qh2, Qf1 or Qe1 give checkmate because the king has nowhere to go and is attacked. Most other moves take away its last square without a check: stalemate."
   },
   {
-   "id": "opposition-key", "title": "Which king move wins?", "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+   "id": "opposition-key",
+   "title": "Which king move wins?",
+   "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
    "prompt": "White to move. Your king is in front of the pawn. Which king move keeps the win?",
-   "accept": ["Kf6", "Kd6"],
+   "accept": [
+    "Kf6",
+    "Kd6"
+   ],
    "why": "Kd6 or Kf6 keeps your king in front of the pawn and heading to the 7th row. Stepping sideways to d5 or f5 lets their king back in front of the pawn: a draw."
   }
  ]
