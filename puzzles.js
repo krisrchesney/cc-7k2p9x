@@ -38,6 +38,8 @@ const TIPS = {
   equality: 'You are worse, but there is a way out. Look for the move that holds the draw: a check, a trap, a stalemate or a perpetual.'
 };
 
+const SHORT = {"fork": "one move attacks two things at once", "pin": "a piece cannot move without exposing a bigger one", "skewer": "attack the big piece so the one behind it falls", "discoveredAttack": "move one piece to unmask another", "hangingPiece": "something of theirs has no defender", "trappedPiece": "a piece with nowhere safe to go", "defensiveMove": "find the move that stops their threat", "attraction": "drag a piece onto a bad square", "deflection": "lure a defender away from its job", "quietMove": "a calm move that wins by threat", "sacrifice": "give something up to win more", "crushing": "you are winning: find the winning move", "advantage": "keep your edge", "equality": "you are worse: find the way out", "backRankMate": "mate on the back row", "mateIn1": "checkmate in one move", "mateIn2": "checkmate in two moves", "mateIn3": "checkmate in three moves", "smotheredMate": "a knight mates a king boxed in by its own pieces", "pawnEndgame": "only kings and pawns left", "rookEndgame": "rooks and pawns", "queenEndgame": "queens and pawns", "bishopEndgame": "bishops and pawns", "knightEndgame": "knights and pawns", "promotion": "turn a pawn into a queen", "advancedPawn": "a pawn close to promoting", "zugzwang": "every move they have makes things worse"};
+
 function loadData() {
   if (DATA) return Promise.resolve(DATA);
   if (!loading) loading = fetch('data/puzzles.json').then((r) => r.json()).then((d) => (DATA = d)).catch(() => (DATA = { themes: {}, puzzles: [] }));
@@ -113,7 +115,7 @@ export async function mountPuzzles(container, opts) {
     S.game = new Chess(S.p.fen); S.idx = 0; S.tries = 0; S.hintLevel = 0; S.hintSq = null; S.done = false; S.busy = true; S.last = null;
     hintBox.textContent = ''; why.textContent = ''; S.phase = 'solve'; threatB.hidden = true;
     const t = data.themes[S.p.theme];
-    title.textContent = `${t.name} · rated ${S.p.rating}`;
+    title.textContent = `${t.name}${SHORT[S.p.theme] ? ' (' + SHORT[S.p.theme] + ')' : ''} · rated ${S.p.rating}`;
     msg.textContent = 'Watch their move…';
     prompt.textContent = '';
     draw();

@@ -50,10 +50,10 @@
   },
   {
    "id": "lucena-play",
-   "title": "Win the Lucena rook ending",
+   "title": "Win a rook ending: build the bridge",
    "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
    "par": 20,
-   "goal": "Checkmate. A good target is 20 moves. Your pawn is on the 7th row, but their rook keeps checking.",
+   "goal": "Checkmate. A good target is 20 moves. Your pawn is one step from promoting, but their rook keeps checking your king. The winning method is called the Lucena position, after a 15th-century Spanish chess writer.",
    "tips": [
     "Start with Rd1+ or Rc4. Your aim is a bridge: your rook on the fourth row so it can block their checks.",
     "Step your king out of the corner when their rook cannot check you, then use your rook to block the check.",
@@ -64,20 +64,20 @@
  "save": [
   {
    "id": "hold-opposition",
-   "title": "Hold a draw against a pawn (opposition)",
+   "title": "Hold the draw: king against king and pawn",
    "fen": "8/8/8/8/4k3/8/4P3/4K3 b - - 0 1",
    "side": "b",
    "par": 12,
    "goal": "You are Black. Stay in front of the pawn and hold the draw for 12 moves.",
    "tips": [
-    "Keep your king directly in front of their pawn, ideally face to face with their king (the opposition).",
+    "Keep your king directly in front of their pawn. Ideally the two kings face each other with one square between them: that is called the opposition, and the side that has to move loses ground.",
     "If their king steps aside, step to the matching square. Do not let it get ahead of the pawn.",
     "You are not trying to win. Repeating moves is fine."
    ]
   },
   {
    "id": "hold-opposition-2",
-   "title": "Hold a draw: their move first",
+   "title": "Hold the draw: they move first",
    "fen": "8/8/8/3k4/8/8/3P4/3K4 w - - 0 1",
    "side": "b",
    "par": 12,
@@ -90,11 +90,11 @@
   },
   {
    "id": "philidor",
-   "title": "Rook ending: the Philidor draw",
+   "title": "Hold a rook ending (the Philidor draw)",
    "fen": "4k3/8/r7/3PK3/8/8/8/7R b - - 0 1",
    "side": "b",
    "par": 14,
-   "goal": "You are Black, a pawn down in a rook ending. Hold the draw for 14 moves.",
+   "goal": "You are Black, a pawn down in a rook ending. Hold the draw for 14 moves. The defensive method is named after a famous 18th-century French player, Philidor.",
    "tips": [
     "Keep your rook on the sixth row (the row in front of their king). It stops their king from stepping forward.",
     "Keep your king in front of the pawn, on the back row, and do not let their king pass.",
@@ -137,9 +137,9 @@
   },
   {
    "id": "lucena-bridge",
-   "title": "Build the bridge (Lucena)",
+   "title": "Build the bridge (the Lucena position)",
    "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
-   "prompt": "White to move. Your pawn is on the 7th row and your king is in front of it, but their rook keeps checking. How do you win?",
+   "prompt": "White to move. Your pawn is one step from promoting, and your king stands in front of it, but their rook keeps checking. How do you win?",
    "accept": [
     "Rc4",
     "Rd1+"

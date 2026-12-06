@@ -1,18 +1,6 @@
 {
  "lessons": [
   {
-   "id": "real-games",
-   "title": "What goes wrong in real games",
-   "summary": "Measured on 14,078 Lichess games between players rated 1000 to 1900 (October 2026, with the site's own engine scores).",
-   "points": [
-    "A blunder (a move that gives up 2 or more pawns of advantage) happens about 4 times per 100 moves in the opening, but about 14 times per 100 moves in the middlegame and about 12 in the ending.",
-    "Only about 1 in 9 middlegame blunders loses a piece within the next two moves. Most are quieter: they allow a threat or a tactic (about 56%), or they throw away a lead without losing material (about 33%).",
-    "That is why the 3-second check looks at what the opponent's last move threatens, not only at whether your pieces are safe.",
-    "About 29% of players who reached +3 pawns or better in the middlegame did not win the game. Winning positions are lost far more often than people expect.",
-    "Players who were 3 or more pawns down still drew or won about 29% of the time. Do not give up, and make the position hard for them."
-   ]
-  },
-  {
    "id": "cct",
    "title": "The 3-second check: checks, captures, threats",
    "summary": "The one habit that wins most middlegames: look before you move.",
@@ -106,6 +94,18 @@
     "When you are behind, avoid trades. Look for ways to keep pieces on.",
     "Trade your bad piece (blocked by its own pawns) for their good one.",
     "Before you take, count what happens after the recapture. The side that ends up with the last capture wins the exchange."
+   ]
+  },
+  {
+   "id": "real-games",
+   "title": "The numbers behind these lessons",
+   "summary": "What happened in 14,078 real Lichess games (players rated 1000 to 1900, October 2026).",
+   "points": [
+    "A blunder (a move that gives up 2 or more pawns of advantage) happens about 4 times per 100 moves in the opening, but about 14 times per 100 moves in the middlegame and about 12 in the ending.",
+    "Only about 1 in 9 middlegame blunders loses a piece within the next two moves. Most are quieter: they allow a threat or a tactic (about 56%), or they throw away a lead without losing material (about 33%).",
+    "That is why the 3-second check looks at what the opponent's last move threatens, not only at whether your pieces are safe.",
+    "About 29% of players who reached +3 pawns or better in the middlegame did not win the game. Winning positions are lost far more often than people expect.",
+    "Players who were 3 or more pawns down still drew or won about 29% of the time. Do not give up, and make the position hard for them."
    ]
   }
  ],
