@@ -1,3 +1,4 @@
+import { gameCard, mountQuest } from './quest.js';
 // Midgame tab: short lessons on the habits that decide the middle of the game, and practice positions where the
 // engine checks your answer. Data is in data/midgame.json (practice positions come from real games).
 import { Chess } from './vendor/chess.js';
@@ -24,6 +25,7 @@ export async function initMidgame(opts = {}) {
   if (opts.getEngine) getEngine = opts.getEngine;
   try { DATA = await (await fetch('data/midgame.json')).json(); } catch { /* lists stay empty */ }
   board = new LessonBoard($('mid-board'), onMove);
+  mountQuest($('mid-quest'));
   renderLessons();
   renderDrills();
   mountPuzzles($('mid-threats'), { themes: ['defensiveMove', 'equality'], threatFirst: true, title: 'Spot the threat, then answer it', intro: 'Most middlegame blunders are not hanging pieces: they miss what the opponent is about to do. Here you first say what they threaten, then find the move that deals with it.', getEngine });
@@ -68,16 +70,13 @@ function renderDrills() {
   box.innerHTML = '';
   const prog = loadProg();
   for (const d of DATA.drills) {
-    const card = document.createElement('article'); card.className = 'rep-card';
-    const name = document.createElement('div'); name.className = 'rep-name'; name.textContent = d.title;
-    const from = document.createElement('p'); from.className = 'rep-plan'; from.textContent = d.from;
-    const blurb = document.createElement('p'); blurb.className = 'rep-blurb'; blurb.textContent = d.prompt;
-    const tags = document.createElement('div'); tags.className = 'rep-tags';
-    if (prog[d.id]) { const t = document.createElement('span'); t.className = 'tag srs later'; t.textContent = prog[d.id] === 1 ? 'Solved first try' : `Solved in ${prog[d.id]} tries`; tags.appendChild(t); }
-    const go = document.createElement('button'); go.className = 'primary'; go.textContent = 'Try it';
-    go.onclick = () => open(d.id);
-    card.append(name, from, blurb, tags, go);
-    box.appendChild(card);
+    const t = prog[d.id];
+    const stars = !t ? 0 : t === 1 ? 3 : t === 2 ? 2 : 1;
+    box.appendChild(gameCard({
+      icon: '🎯', title: d.title.replace(/^Your game: /, ''), blurb: d.prompt, stars,
+      note: t ? (t === 1 ? 'first try' : `${t} tries`) : 'from your game',
+      button: stars ? 'Play again' : 'Play', onGo: () => open(d.id),
+    }));
   }
 }
 

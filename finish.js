@@ -1,3 +1,4 @@
+import { gameCard, mountQuest } from './quest.js';
 // Finish tab: win a won ending quickly, hold a drawn or lost one, and find the move without stalemating.
 // Data is in data/finish.json. The engine plays the other side and checks your defense.
 import { Chess } from './vendor/chess.js';
@@ -26,6 +27,7 @@ export async function initFinish(opts = {}) {
   if (opts.getEngine) getEngine = opts.getEngine;
   try { DATA = await (await fetch('data/finish.json')).json(); } catch { /* lists stay empty */ }
   board = new LessonBoard($('finish-board'), onMove);
+  mountQuest($('finish-quest'));
   renderLists();
   mountPuzzles($('finish-puzzles'), { groups: ['end', 'mate'], title: 'Endings and mates from real games', intro: 'Puzzles that came out of real games played on Lichess: mates in 1, 2 and 3, back-rank mates, promotion and pawn, rook, queen, bishop and knight endings.', getEngine });
   $('finish-hint').onclick = hint;
@@ -38,6 +40,7 @@ export async function initFinish(opts = {}) {
   $('finish-close').onclick = () => { clearTimeout(W.timer); endAttempt(S.att, 'left'); $('finish-area').hidden = true; S.run++; clearTimeout(S.timer); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 }
 
+const FICON = { 'kq-mate': '👑', 'kr-mate': '🏰', 'rr-mate': '🪜', 'kp-promote': '♟️', 'lucena-play': '🌉', 'hold-opposition': '🛡️', 'hold-opposition-2': '🛡️', 'philidor': '🏯' };
 function renderLists() {
   const prog = loadProg();
   const fill = (id, kind, items) => {
@@ -45,21 +48,16 @@ function renderLists() {
     if (!box) return;
     box.innerHTML = '';
     for (const d of items) {
-      const card = document.createElement('article');
-      card.className = 'rep-card';
-      const name = document.createElement('div'); name.className = 'rep-name'; name.textContent = d.title;
-      const goal = document.createElement('p'); goal.className = 'rep-blurb'; goal.textContent = d.goal || d.prompt;
-      const tags = document.createElement('div'); tags.className = 'rep-tags';
       const best = prog[d.id];
-      if (best !== undefined) {
-        const t = document.createElement('span'); t.className = 'tag srs later';
-        t.textContent = kind === 'win' ? `Best: ${best} moves` : 'Done';
-        tags.appendChild(t);
-      }
-      const go = document.createElement('button'); go.className = 'primary'; go.textContent = kind === 'find' ? 'Try it' : 'Practice';
-      go.onclick = () => open(kind, d.id);
-      card.append(name, goal, tags, go);
-      box.appendChild(card);
+      let stars = 0;
+      if (best !== undefined) stars = kind === 'win' && typeof best === 'number' ? (best <= (d.par || best) ? 3 : best <= (d.par || best) * 1.5 ? 2 : 1) : 3;
+      const note = kind === 'win' && typeof best === 'number' ? `best ${best} moves` : '';
+      box.appendChild(gameCard({
+        icon: FICON[d.id] || (kind === 'win' ? '⚔️' : kind === 'save' ? '🛡️' : '🔎'),
+        title: d.title, blurb: d.goal || d.prompt, stars, note,
+        button: stars ? 'Play again' : (kind === 'find' ? 'Solve it' : 'Play'),
+        onGo: () => open(kind, d.id),
+      }));
     }
   };
   fill('finish-win', 'win', DATA.win);

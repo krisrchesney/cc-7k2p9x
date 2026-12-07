@@ -2,6 +2,7 @@
 // phones and how it is kept safe. One file holds the name, settings, games and opening practice.
 import { localGames, localDrills, importGames, importDrills, saveJson, stamp, GAME_CAP } from './gamelog.js';
 import { trainAttempts, importTrain } from './trainlog.js';
+import { questExport, questImport } from './quest.js';
 import { loadSettings, saveSettings } from './explain.js';
 
 const LAST_KEY = 'chesscoach.lastBackup';
@@ -16,7 +17,7 @@ export function buildProfile() {
   const settings = loadSettings();
   return {
     app: 'chess-coach', kind: 'profile', version: 1, exportedAt: new Date().toISOString(),
-    name: settings.name || '', settings, prefs, games: localGames(), drills: localDrills(), training: trainAttempts(),
+    name: settings.name || '', settings, prefs, games: localGames(), drills: localDrills(), training: trainAttempts(), quest: questExport(),
   };
 }
 
@@ -34,7 +35,7 @@ function cleanSettings(s) {
 function fileKind(data) {
   if (Array.isArray(data)) return { games: data, drills: [], training: [], settings: null, name: '' }; // the older "download games" files
   if (data && typeof data === 'object' && data.app === 'chess-coach' && data.kind === 'profile') {
-    return { games: Array.isArray(data.games) ? data.games : [], drills: Array.isArray(data.drills) ? data.drills : [], training: Array.isArray(data.training) ? data.training : [], settings: data.settings, name: String(data.name || '').slice(0, 30) };
+    return { games: Array.isArray(data.games) ? data.games : [], drills: Array.isArray(data.drills) ? data.drills : [], training: Array.isArray(data.training) ? data.training : [], quest: data.quest, settings: data.settings, name: String(data.name || '').slice(0, 30) };
   }
   return null;
 }
@@ -86,7 +87,7 @@ async function restore(file) {
   let useSettings = false;
   if (settings) useSettings = confirm(`Also use the settings${k.name ? ` and the name "${k.name}"` : ''} from the file? This replaces the settings on this device.`);
   try {
-    const g = importGames(k.games), d = importDrills(k.drills), tr = importTrain(k.training);
+    const g = importGames(k.games), d = importDrills(k.drills), tr = importTrain(k.training); questImport(k.quest);
     if (useSettings) saveSettings(settings);
     const bits = [`${g.added} new game${g.added === 1 ? '' : 's'}`];
     if (g.updated) bits.push(`${g.updated} updated`);

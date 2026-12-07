@@ -2,6 +2,7 @@
 // attempt (what you tried, what went wrong, how long it took). It is kept only in this browser, can be downloaded
 // from the Review tab, and is included in the profile backup. Nothing is sent anywhere.
 import { saveJson, stamp } from './gamelog.js';
+import { award } from './quest.js';
 
 const KEY = 'chesscoach.train';
 const CAP = 3000;
@@ -35,6 +36,7 @@ export function endAttempt(a, result, extra = {}) {
   Object.assign(rec, extra);
   if (rec.wrong.length > 12) rec.wrong = rec.wrong.slice(0, 12);
   write([...read(), rec]);
+  try { award(rec); } catch { /* the game layer is optional */ }
 }
 
 // If the page is closed mid-attempt, keep what was done so far.

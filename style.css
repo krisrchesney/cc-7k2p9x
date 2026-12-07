@@ -506,3 +506,40 @@ body.locked > header, body.locked > nav, body.locked > main { display: none; }
   .lesson-area .controls { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
   .lesson-area .controls button { padding: 8px 4px; font-size: .84rem; white-space: nowrap; }
 }
+
+/* ---------- game layer: quest bar, cards, toasts ---------- */
+.quest { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 14px; margin: 10px 0 14px; border-radius: var(--radius); background: linear-gradient(135deg, var(--accent-soft), var(--surface-2)); border: 1px solid var(--line); }
+.q-level { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font: 700 1.25rem/1 var(--font-head); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+.q-main { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.q-top { font-size: .85rem; font-weight: 600; }
+.q-bar { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 12%, transparent); overflow: hidden; }
+.q-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #f2c14e); transition: width .6s ease; }
+.q-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.q-chip { font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.q-chip.hot { color: var(--fg); border-color: #f2c14e; background: color-mix(in srgb, #f2c14e 22%, var(--surface)); }
+button.q-btn { min-height: 0; cursor: pointer; }
+.q-badges { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.q-b { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); opacity: .6; }
+.q-b.got { opacity: 1; border-color: #f2c14e; }
+.q-b span { font-size: 1.5rem; }
+.q-b b { display: block; font-size: .85rem; }
+.q-b small { color: var(--muted); font-size: .74rem; }
+
+.gcard { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.gcard.done { border-color: color-mix(in srgb, #f2c14e 70%, var(--line)); }
+.g-icon { grid-row: 1 / span 2; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 1.7rem; background: var(--accent-soft); }
+.g-body { min-width: 0; }
+.g-title { font: 600 1.02rem/1.25 var(--font-head); }
+.g-stars { font-size: 1.05rem; letter-spacing: 2px; color: color-mix(in srgb, var(--fg) 22%, transparent); }
+.g-stars .on { color: #f2b01e; }
+.g-stars small { margin-left: 8px; letter-spacing: 0; font-size: .74rem; color: var(--muted); }
+.g-blurb { margin: 4px 0 0; font-size: .86rem; color: var(--muted); }
+.g-go { grid-column: 1 / -1; margin-top: 6px; width: 100%; padding: 10px; font-weight: 700; }
+.rep-grid:has(.gcard) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+
+#toasts { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; z-index: 50; pointer-events: none; width: min(92vw, 420px); }
+.toast { padding: 10px 16px; border-radius: 99px; background: var(--fg); color: var(--bg); font-weight: 700; font-size: .92rem; box-shadow: var(--shadow); animation: toast-in .35s cubic-bezier(.2, 1.4, .4, 1), toast-out .4s ease 2.35s forwards; text-align: center; }
+.toast.big { background: linear-gradient(135deg, #f2b01e, #f28c3a); color: #2a1a00; font-size: 1.02rem; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(18px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } .q-bar i { transition: none; } }
