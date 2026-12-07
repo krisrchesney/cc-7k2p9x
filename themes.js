@@ -17,6 +17,8 @@ function apply() {
   for (const id of ['midgame-tab', 'finish-tab']) { const el = document.getElementById(id); if (el) el.dataset.qtheme = cur; }
 }
 export const getTheme = () => cur;
+export const MAP_THEMES = ['fantasy', 'minecraft', 'mario', 'scifi'];
+export const hasMapTheme = () => MAP_THEMES.includes(cur);
 export const chapterWord = () => (cur === 'fantasy' ? 'Chapter' : cur === 'minecraft' ? 'Realm' : cur === 'scifi' ? 'Sector' : 'World');
 export function setTheme(id) {
   if (!THEMES.some((t) => t.id === id)) return;
