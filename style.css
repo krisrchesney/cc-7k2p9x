@@ -566,3 +566,70 @@ button.q-btn { min-height: 0; cursor: pointer; }
 .track-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .track-actions button { flex: 1 1 140px; padding: 11px; font-weight: 700; }
 .track-win { padding: 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, #f2c14e 22%, var(--surface)); border: 1px solid #f2c14e; font-weight: 600; }
+
+/* ---------- themes for Midgame and Finish ([data-qtheme]) ---------- */
+[data-qtheme="dark"] { --bg: #0e1a26; --surface: #15283a; --surface-2: #223a4d; --line: #35566b; --fg: #e8f0f5; --muted: #9db4c4; --accent: #f2b84b; --accent-ink: #2a1a00; --accent-soft: #24384a; --shadow: none;
+  --q-done: #2f8f83; --q-boss: #7a4aa8; --q-ground: #2f8f83; --q-frame: #1f3a4b; --q-frame2: #35566b; --sq-light: #dfe7ec; --sq-dark: #6f8ea3; --danger: #ef7466; color-scheme: dark; }
+[data-qtheme="light"] { --bg: #eef4f7; --surface: #f7fafc; --surface-2: #e1ebf0; --line: #cfdbe2; --fg: #15212b; --muted: #4c6577; --accent: #f2b84b; --accent-ink: #2a1a00; --accent-soft: #fdf1d6; --shadow: 0 1px 2px rgba(21, 33, 43, .08);
+  --q-done: #2f8f83; --q-boss: #7a4aa8; --q-ground: #2f8f83; --q-frame: #cfdbe2; --q-frame2: #b3c4ce; --sq-light: #dfe7ec; --sq-dark: #6f8ea3; --danger: #c0392b; color-scheme: light; }
+[data-qtheme="fantasy"] { --bg: #e9dcb8; --surface: #efe3c4; --surface-2: #e3d3a6; --line: #b99a52; --fg: #2f2113; --muted: #6b5030; --accent: #c9962c; --accent-ink: #2a1a05; --accent-soft: #f1e2b0; --shadow: 0 1px 3px rgba(90, 60, 20, .25);
+  --q-done: #4f7a3a; --q-boss: #4a1f1b; --q-ground: rgba(60, 40, 15, .3); --q-frame: #5a4020; --q-frame2: #c9962c; --sq-light: #efdfb8; --sq-dark: #a98a58; --danger: #8a1f17;
+  --font-head: 'Cinzel', Georgia, serif; --font-body: 'Crimson Pro', Georgia, serif; font-size: 1.08rem; color-scheme: light; }
+[data-qtheme]:not([data-qtheme="classic"]) { color: var(--fg); font-family: var(--font-body); }
+[data-qtheme="fantasy"] > section { background: radial-gradient(ellipse at 15% 5%, rgba(255, 255, 255, .45), transparent 50%), radial-gradient(ellipse at 90% 95%, rgba(120, 80, 30, .2), transparent 55%), var(--surface); box-shadow: inset 0 0 60px rgba(90, 60, 20, .35); }
+[data-qtheme="fantasy"] h2, [data-qtheme="fantasy"] h3, [data-qtheme="fantasy"] .g-title, [data-qtheme="fantasy"] .rep-head { font-family: 'Cinzel', Georgia, serif; }
+.q-theme { margin-left: auto; font-size: .78rem; padding: 3px 8px; min-height: 0; border-radius: 99px; max-width: 100%; }
+
+/* the map */
+.qmap { display: grid; }
+.qsign { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; margin-top: 18px; padding: 11px 14px; background: var(--surface-2); border: 2px solid var(--line); border-radius: 0; font: 700 .66rem/1.7 'Press Start 2P', monospace; text-transform: uppercase; color: var(--fg); }
+.qsign small { font: 700 .64rem/1.7 'Press Start 2P', monospace; color: var(--accent); }
+.qworld { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 40px 0 8px; }
+.qplat { position: relative; display: grid; justify-items: center; }
+.qground { width: 80px; height: 8px; background: var(--q-ground); box-shadow: 0 5px 0 color-mix(in srgb, var(--q-ground) 55%, #000); margin-top: 0; }
+.qnode { width: 56px; height: 56px; padding: 0; min-height: 0; border: 0; border-radius: 0; display: grid; place-items: center; font: 16px 'Press Start 2P', monospace; cursor: pointer; background: var(--surface-2); color: var(--muted);
+  clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px)); }
+.qnode.done { background: var(--q-done); color: #eafffb; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25); }
+.qnode.cur { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25); animation: qglow 1.8s ease-in-out infinite; }
+.qnode.lock { opacity: .7; cursor: not-allowed; }
+.qnode.boss { width: 74px; height: 62px; }
+.qnode.boss:not(.lock):not(.done) { background: var(--q-boss); color: #fff; }
+.qnode .crown { font: 28px/1 var(--font-body); }
+.qnode:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.qhero { position: absolute; top: -42px; left: 50%; transform: translateX(-50%); font: 28px/1 var(--font-body); color: var(--fg); pointer-events: none; }
+@keyframes qglow { 50% { filter: brightness(1.2); } }
+@media (prefers-reduced-motion: reduce) { .qnode.cur { animation: none; } }
+[data-qtheme="fantasy"] .qsign { background: transparent; border: 0; border-top: 3px double var(--accent); border-bottom: 3px double var(--accent); font: 700 .95rem/1.3 'Cinzel', Georgia, serif; text-transform: none; padding: 10px 4px; color: var(--fg); }
+[data-qtheme="fantasy"] .qsign small { font: italic 500 1rem 'Crimson Pro', Georgia, serif; color: #8a1f17; }
+[data-qtheme="fantasy"] .qground { width: 54px; height: 8px; border-radius: 50%; box-shadow: none; margin-top: 3px; }
+[data-qtheme="fantasy"] .qnode { border-radius: 50%; clip-path: none; border: 3px solid var(--accent); font: 700 1.2rem 'Cinzel', Georgia, serif; width: 58px; height: 58px; }
+[data-qtheme="fantasy"] .qnode.cur { background: radial-gradient(circle at 35% 30%, #ffe9a0, #d9a93a 55%, #8f6a14); box-shadow: 0 0 0 4px rgba(201, 150, 44, .3), 0 0 18px rgba(255, 210, 90, .8); }
+[data-qtheme="fantasy"] .qnode.done { background: radial-gradient(circle at 35% 30%, #7fa65e, #4f7a3a 70%); box-shadow: none; }
+[data-qtheme="fantasy"] .qnode.boss { width: 66px; height: 74px; border-radius: 34px 34px 6px 6px; }
+[data-qtheme="fantasy"] .qnode.boss:not(.lock):not(.done) { background: linear-gradient(#5a2a24, #3a1612); color: #e8c76a; }
+
+/* tiles on the track page, the board frame, cards and bars */
+[data-qtheme]:not([data-qtheme="classic"]) .node { border-radius: 0; border: 0; background: var(--surface-2); color: var(--muted); font-family: 'Press Start 2P', monospace; font-size: .8rem;
+  clip-path: polygon(0 5px, 5px 5px, 5px 0, calc(100% - 5px) 0, calc(100% - 5px) 5px, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 5px calc(100% - 5px), 0 calc(100% - 5px)); }
+[data-qtheme]:not([data-qtheme="classic"]) .node.done { background: var(--q-done); color: #eafffb; }
+[data-qtheme]:not([data-qtheme="classic"]) .node.seen { background: var(--surface-2); color: var(--fg); }
+[data-qtheme]:not([data-qtheme="classic"]) .node.cur { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+[data-qtheme]:not([data-qtheme="classic"]) .node small { color: var(--accent); }
+[data-qtheme]:not([data-qtheme="classic"]) .node.done small { color: #fff3c4; }
+[data-qtheme]:not([data-qtheme="classic"]) .path li.passed:not(:last-child)::after { background: var(--accent); }
+[data-qtheme="fantasy"][data-qtheme] .node { border-radius: 50%; clip-path: none; border: 2px solid var(--accent); font-family: 'Cinzel', Georgia, serif; }
+[data-qtheme]:not([data-qtheme="classic"]) .board { border: 5px solid var(--q-frame); box-shadow: 0 0 0 2px var(--q-frame2); border-radius: 2px; }
+[data-qtheme]:not([data-qtheme="classic"]) .gcard { border-radius: 4px; }
+[data-qtheme]:not([data-qtheme="classic"]) .g-icon { border-radius: 4px; background: var(--surface-2); }
+[data-qtheme]:not([data-qtheme="classic"]) .g-stars .on { color: var(--accent); }
+[data-qtheme]:not([data-qtheme="classic"]) .gcard.done { border-color: var(--accent); }
+[data-qtheme]:not([data-qtheme="classic"]) .track-idea { background: var(--accent-soft); border-radius: 3px; }
+[data-qtheme]:not([data-qtheme="classic"]) .track-win { background: var(--accent-soft); border-color: var(--accent); }
+[data-qtheme]:not([data-qtheme="classic"]) .q-bar i { background: linear-gradient(90deg, var(--q-done), var(--accent)); }
+[data-qtheme]:not([data-qtheme="classic"]) .q-level { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); font-family: 'Press Start 2P', monospace; font-size: 1rem; }
+[data-qtheme="fantasy"] .q-level { font-family: 'Cinzel', Georgia, serif; border-radius: 50%; }
+[data-qtheme]:not([data-qtheme="classic"]) .q-chip.hot { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+:where([data-qtheme]:not([data-qtheme="classic"])) button { border-radius: 4px; }
+[data-qtheme]:not([data-qtheme="classic"]) .subtabs { border-radius: 6px; }
+:where([data-qtheme]:not([data-qtheme="classic"])) .subtabs button { border-radius: 4px; }
+[data-qtheme]:not([data-qtheme="classic"]) .puzzle-area .feedback::before { content: '\265E\FE0E'; margin-right: 8px; font-size: 1.2em; color: var(--accent); }

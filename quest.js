@@ -1,5 +1,6 @@
 // The game layer: points (XP), levels, a daily streak, a daily goal and badges for practice in the Traps, Finish,
 // Midgame and puzzle trainers. Everything is kept in this browser only and is part of the profile backup.
+import { THEMES, getTheme, setTheme, onTheme } from './themes.js';
 const KEY = 'chesscoach.quest';
 const GOAL = 5; // successful things to do per day
 const TITLES = ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'];
@@ -143,7 +144,10 @@ export function mountQuest(host) {
     const c2 = document.createElement('span'); c2.className = 'q-chip' + (n >= GOAL ? ' hot' : ''); c2.textContent = n >= GOAL ? '🎯 Goal done!' : `🎯 Today ${n}/${GOAL}`; c2.title = `Do ${GOAL} drills or puzzles today for a bonus`;
     const earned = BADGES.filter((b) => q.badges[b.id]).length;
     const c3 = document.createElement('button'); c3.type = 'button'; c3.className = 'q-chip q-btn'; c3.textContent = `🏅 ${earned}/${BADGES.length}`; c3.title = 'Badges';
-    chips.append(c1, c2, c3);
+    const pick = document.createElement('select'); pick.className = 'q-theme'; pick.setAttribute('aria-label', 'Look and feel');
+    for (const t of THEMES) { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; if (t.id === getTheme()) o.selected = true; pick.appendChild(o); }
+    pick.onchange = () => setTheme(pick.value);
+    chips.append(c1, c2, c3, pick);
     main.append(top, bar, chips);
     host.append(badge, main);
     const panel = document.createElement('div'); panel.className = 'q-badges'; panel.hidden = true;
@@ -158,6 +162,7 @@ export function mountQuest(host) {
     c3.onclick = () => { panel.hidden = !panel.hidden; };
   };
   listeners.add(draw);
+  onTheme(draw);
   draw();
 }
 

@@ -7,6 +7,7 @@ import { initFinish } from './finish.js';
 import { initMidgame } from './midgame.js';
 import { initSubtabs } from './subtabs.js';
 import { mountTracks } from './tracks.js';
+import './themes.js';
 import { explainPreferred, describeMove } from './alternatives.js';
 import { loadOpenings, openingPath, lookup, bookMoves } from './openings.js';
 import { sanMeaning } from './notation.js';
