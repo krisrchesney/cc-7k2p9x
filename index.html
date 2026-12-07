@@ -260,12 +260,23 @@
   <section>
     <h2>The middlegame</h2>
     <p class="note small">After the opening, no book tells you what to play. These short lessons cover the habits that decide most games, and the practice positions come from real games, including yours. The engine checks your answer.</p>
-    <h3 class="rep-head">Lessons</h3>
-    <div id="mid-lessons" class="lessons"></div>
-    <h3 class="rep-head">Practice: find the move</h3>
-    <div id="mid-drills" class="rep-grid"></div>
-    <div id="mid-threats"></div>
-    <div id="mid-puzzles"></div>
+    <div class="subtabs" role="tablist" aria-label="Midgame parts">
+      <button data-sub="learn">1. Learn</button>
+      <button data-sub="practice">2. Your games</button>
+      <button data-sub="puzzles">3. Puzzles</button>
+    </div>
+    <div data-panel="learn">
+      <div id="mid-lessons" class="lessons"></div>
+      <p class="note small">Read one lesson, then try "Your games" or "Puzzles".</p>
+    </div>
+    <div data-panel="practice">
+      <p class="note small">Positions from your own games. Pick one and find the move.</p>
+      <div id="mid-drills" class="rep-grid"></div>
+    </div>
+    <div data-panel="puzzles">
+      <div id="mid-threats"></div>
+      <div id="mid-puzzles"></div>
+    </div>
   </section>
   <section id="mid-area" class="lesson-area" hidden>
     <div class="board-wrap"><div id="mid-board" class="board" aria-label="Chess board"></div></div>
@@ -288,13 +299,23 @@
   <section>
     <h2>Finish the game</h2>
     <p class="note small">When there are few pieces left, small habits decide the game. Win a won ending quickly, hold a draw when you are behind, and find the mate without stalemating. The engine plays the other side.</p>
-    <h3 class="rep-head">Win it: finish a won game fast</h3>
-    <div id="finish-win" class="rep-grid"></div>
-    <h3 class="rep-head">Save it: hold a draw</h3>
-    <div id="finish-save" class="rep-grid"></div>
-    <h3 class="rep-head">Find the move</h3>
-    <div id="finish-find" class="rep-grid"></div>
-    <div id="finish-puzzles"></div>
+    <div class="subtabs" role="tablist" aria-label="Finish parts">
+      <button data-sub="win">Win it</button>
+      <button data-sub="save">Save it</button>
+      <button data-sub="find">Find the move</button>
+    </div>
+    <div data-panel="win">
+      <p class="note small">You are ahead. Practice finishing fast. Not sure how? Open a drill and press "Watch".</p>
+      <div id="finish-win" class="rep-grid"></div>
+    </div>
+    <div data-panel="save">
+      <p class="note small">You are behind. Practice holding the draw.</p>
+      <div id="finish-save" class="rep-grid"></div>
+    </div>
+    <div data-panel="find">
+      <div id="finish-find" class="rep-grid"></div>
+      <div id="finish-puzzles"></div>
+    </div>
   </section>
   <section id="finish-area" class="lesson-area" hidden>
     <div class="board-wrap"><div id="finish-board" class="board" aria-label="Chess board"></div></div>

@@ -12,6 +12,16 @@ export class LessonBoard {
     this.side = null; // 'w' | 'b' | null (nobody may move)
     this.selected = null;
     this.targets = [];
+    window.addEventListener('resize', () => this.fit());
+  }
+
+  // Size the squares so the whole board fits the space it has (nested panels eat width on a phone).
+  fit() {
+    const wrap = this.el.parentElement;
+    if (!wrap || !wrap.clientWidth) return;
+    if (window.innerWidth > 760) { this.el.style.removeProperty('--sq'); return; }
+    const sq = Math.max(26, Math.min(68, Math.floor((wrap.clientWidth - 4) / 8)));
+    this.el.style.setProperty('--sq', sq + 'px');
   }
 
   // fen: position. side: who may move now (null = nobody). flipped: view from Black. last/hint: {from,to} / [sq,sq].
@@ -24,6 +34,7 @@ export class LessonBoard {
   }
 
   draw() {
+    this.fit();
     drawBoard(this.el, {
       fen: this.opts.fen, flipped: this.opts.flipped, last: this.opts.last, hint: this.opts.hint,
       selected: this.selected, targets: this.targets, anim: this.opts.anim,

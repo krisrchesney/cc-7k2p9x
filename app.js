@@ -5,6 +5,7 @@ import { initDrill } from './drill.js';
 import { initTraps } from './traps.js';
 import { initFinish } from './finish.js';
 import { initMidgame } from './midgame.js';
+import { initSubtabs } from './subtabs.js';
 import { explainPreferred, describeMove } from './alternatives.js';
 import { loadOpenings, openingPath, lookup, bookMoves } from './openings.js';
 import { sanMeaning } from './notation.js';
@@ -627,6 +628,8 @@ initDrill({
 initTraps({ getEngine: () => engine });
 initFinish({ getEngine: () => engine });
 initMidgame({ getEngine: () => engine });
+initSubtabs(document.getElementById('midgame-tab'));
+initSubtabs(document.getElementById('finish-tab'));
 initProgress();
 initProfile();
 initPlay({
