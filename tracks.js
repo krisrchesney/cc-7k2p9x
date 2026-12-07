@@ -33,6 +33,7 @@ export async function mountTracks(host, opts) {
     listView.innerHTML = '';
     listView.appendChild(el('p', 'note small', 'Pick a track and travel along it. Each one teaches a single idea in six steps, from easy to hard.'));
     const map = el('div', 'qmap');
+    const nextT = tracks.find((x) => done(x) < x.levels.length);
     tracks.forEach((t, ti) => {
       const p = load()[t.id] || {};
       const n = done(t);
@@ -40,6 +41,7 @@ export async function mountTracks(host, opts) {
       const sign = el('button', 'qsign'); sign.type = 'button';
       const l = el('span'); l.append(`${chapterWord()} ${ti + 1}`, document.createElement('br')); const sm = el('small', '', t.title); l.appendChild(sm);
       sign.append(l, el('span', '', `${n}/${t.levels.length}`));
+      if (t === nextT) { sign.classList.add('next'); sign.appendChild(el('span', 'qnext', 'Next up')); }
       sign.onclick = () => openTrack(t);
       map.appendChild(sign);
       const states = t.levels.map((_, i) => (p[i] ? 'done' : i === first ? 'cur' : 'lock'));
@@ -54,15 +56,18 @@ export async function mountTracks(host, opts) {
     listView.innerHTML = '';
     listView.appendChild(el('p', 'note small', 'Pick a track. Each one teaches a single idea in six steps, from easy to hard. Finish a step to unlock the next one.'));
     const grid = el('div', 'rep-grid');
-    for (const t of tracks) {
+    const nextT = tracks.find((x) => done(x) < x.levels.length);
+    tracks.forEach((t, ti) => {
       const n = done(t);
       const full = n >= t.levels.length;
-      grid.appendChild(gameCard({
-        icon: t.icon, title: t.title, blurb: t.idea || TIPS[t.theme] || '',
+      const card = gameCard({
+        icon: t.icon, title: `${ti + 1}. ${t.title}`, blurb: t.idea || TIPS[t.theme] || '',
         stars: full ? 3 : n ? 1 : 0, note: `${n}/${t.levels.length} levels`,
         button: full ? 'Replay' : n ? 'Continue' : 'Start', onGo: () => openTrack(t),
-      }));
-    }
+      });
+      if (t === nextT) { card.classList.add('gnext'); card.appendChild(el('span', 'qnext', 'Next up')); }
+      grid.appendChild(card);
+    });
     listView.appendChild(grid);
   }
 

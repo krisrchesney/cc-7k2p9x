@@ -42,23 +42,27 @@ def pick(theme, fracs):
     return out
 
 
+# The order is the learning order: spot loose pieces, learn to defend, then attack ideas from the simplest, then
+# the ones that need the others (discovered attacks, sacrifices) last.
 MID = [
     ('hangingPiece', 'Free pieces', '🎁'),
+    ('defensiveMove', 'Defend!', '🛡️'),
     ('fork', 'Forks', '🍴'),
     ('pin', 'Pins', '📌'),
     ('skewer', 'Skewers', '🗡️'),
-    ('discoveredAttack', 'Discovered attacks', '💥'),
     ('trappedPiece', 'Trapped pieces', '🪤'),
-    ('defensiveMove', 'Defend!', '🛡️'),
+    ('discoveredAttack', 'Discovered attacks', '💥'),
     ('sacrifice', 'Smart sacrifices', '💎'),
 ]
+# Mates first (the ladder, then the most common mate), promotion, a fun rare pattern, then the endings. Pawn endings
+# are the foundation but also the hardest puzzles, so they come last, after the Win it / Save it drills.
 FIN = [
     ('backRankMate', 'Back-rank mates', '🧱'),
-    ('smotheredMate', 'Smothered mates', '🐴'),
     ('promotion', 'Promote the pawn', '👑'),
-    ('pawnEndgame', 'Pawn endings', '♟️'),
-    ('rookEndgame', 'Rook endings', '🏰'),
+    ('smotheredMate', 'Smothered mates', '🐴'),
     ('queenEndgame', 'Queen endings', '👸'),
+    ('rookEndgame', 'Rook endings', '🏰'),
+    ('pawnEndgame', 'Pawn endings', '♟️'),
 ]
 
 
@@ -86,6 +90,9 @@ def ladder():
 
 mid = [single(*t) for t in MID]
 fin = [ladder()] + [single(*t) for t in FIN]
+for t in fin:
+    if t['id'] == 'pawnEndgame':
+        t['idea'] = 'In pawn endings the king is the strongest piece. Count the squares, and think about the opposition. Tip: do the Win it and Save it drills (king and pawn, the opposition) first.'
 json.dump({'mid': mid, 'finish': fin}, open('data/tracks.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 byid = {p['id']: p for p in PUZ}
 for t in mid + fin:

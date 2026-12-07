@@ -740,3 +740,10 @@ button.q-btn { min-height: 0; cursor: pointer; }
 
 .qscene .qnode.lock { opacity: 1; }
 [data-qtheme="fantasy"] .qscene .qnode.lock { background: #d9c79a; }
+
+/* the recommended next track */
+.qnext { display: inline-block; font: 700 .64rem/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); }
+.gnext { box-shadow: 0 0 0 2px var(--accent); position: relative; }
+.gnext .qnext { position: absolute; top: -10px; right: 12px; }
+.qsign.next { position: relative; box-shadow: 0 0 0 2px var(--accent); }
+.qsign .qnext { position: absolute; top: -9px; right: 10px; font-family: var(--font-body); }
