@@ -570,8 +570,6 @@ button.q-btn { min-height: 0; cursor: pointer; }
 /* ---------- themes for Midgame and Finish ([data-qtheme]) ---------- */
 [data-qtheme="dark"] { --bg: #0e1a26; --surface: #15283a; --surface-2: #223a4d; --line: #35566b; --fg: #e8f0f5; --muted: #9db4c4; --accent: #f2b84b; --accent-ink: #2a1a00; --accent-soft: #24384a; --shadow: none;
   --q-done: #2f8f83; --q-boss: #7a4aa8; --q-ground: #2f8f83; --q-frame: #1f3a4b; --q-frame2: #35566b; --sq-light: #dfe7ec; --sq-dark: #6f8ea3; --danger: #ef7466; color-scheme: dark; }
-[data-qtheme="light"] { --bg: #eef4f7; --surface: #f7fafc; --surface-2: #e1ebf0; --line: #cfdbe2; --fg: #15212b; --muted: #4c6577; --accent: #f2b84b; --accent-ink: #2a1a00; --accent-soft: #fdf1d6; --shadow: 0 1px 2px rgba(21, 33, 43, .08);
-  --q-done: #2f8f83; --q-boss: #7a4aa8; --q-ground: #2f8f83; --q-frame: #cfdbe2; --q-frame2: #b3c4ce; --sq-light: #dfe7ec; --sq-dark: #6f8ea3; --danger: #c0392b; color-scheme: light; }
 [data-qtheme="fantasy"] { --bg: #e9dcb8; --surface: #efe3c4; --surface-2: #e3d3a6; --line: #b99a52; --fg: #2f2113; --muted: #6b5030; --accent: #c9962c; --accent-ink: #2a1a05; --accent-soft: #f1e2b0; --shadow: 0 1px 3px rgba(90, 60, 20, .25);
   --q-done: #4f7a3a; --q-boss: #4a1f1b; --q-ground: rgba(60, 40, 15, .3); --q-frame: #5a4020; --q-frame2: #c9962c; --sq-light: #efdfb8; --sq-dark: #a98a58; --danger: #8a1f17;
   --font-head: 'Cinzel', Georgia, serif; --font-body: 'Crimson Pro', Georgia, serif; font-size: 1.08rem; color-scheme: light; }
@@ -590,7 +588,7 @@ button.q-btn { min-height: 0; cursor: pointer; }
 .qnode { width: 56px; height: 56px; padding: 0; min-height: 0; border: 0; border-radius: 0; display: grid; place-items: center; font: 16px 'Press Start 2P', monospace; cursor: pointer; background: var(--surface-2); color: var(--muted);
   clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px)); }
 .qnode.done { background: var(--q-done); color: #eafffb; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25); }
-.qnode.cur { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25); animation: qglow 1.8s ease-in-out infinite; }
+.qnode.cur { background: var(--q-cur, var(--accent)); color: var(--q-cur-ink, var(--accent-ink)); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25); animation: qglow 1.8s ease-in-out infinite; }
 .qnode.lock { opacity: .7; cursor: not-allowed; }
 .qnode.boss { width: 74px; height: 62px; }
 .qnode.boss:not(.lock):not(.done) { background: var(--q-boss); color: #fff; }
@@ -613,7 +611,7 @@ button.q-btn { min-height: 0; cursor: pointer; }
   clip-path: polygon(0 5px, 5px 5px, 5px 0, calc(100% - 5px) 0, calc(100% - 5px) 5px, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 5px calc(100% - 5px), 0 calc(100% - 5px)); }
 [data-qtheme]:not([data-qtheme="classic"]) .node.done { background: var(--q-done); color: #eafffb; }
 [data-qtheme]:not([data-qtheme="classic"]) .node.seen { background: var(--surface-2); color: var(--fg); }
-[data-qtheme]:not([data-qtheme="classic"]) .node.cur { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+[data-qtheme]:not([data-qtheme="classic"]) .node.cur { background: var(--q-cur, var(--accent)); color: var(--q-cur-ink, var(--accent-ink)); box-shadow: none; }
 [data-qtheme]:not([data-qtheme="classic"]) .node small { color: var(--accent); }
 [data-qtheme]:not([data-qtheme="classic"]) .node.done small { color: #fff3c4; }
 [data-qtheme]:not([data-qtheme="classic"]) .path li.passed:not(:last-child)::after { background: var(--accent); }
@@ -633,3 +631,43 @@ button.q-btn { min-height: 0; cursor: pointer; }
 [data-qtheme]:not([data-qtheme="classic"]) .subtabs { border-radius: 6px; }
 :where([data-qtheme]:not([data-qtheme="classic"])) .subtabs button { border-radius: 4px; }
 [data-qtheme]:not([data-qtheme="classic"]) .puzzle-area .feedback::before { content: '\265E\FE0E'; margin-right: 8px; font-size: 1.2em; color: var(--accent); }
+
+/* ---------- Minecraft style: blocks, grass, stone, dirt ---------- */
+[data-qtheme="minecraft"] { --bg: #2c2118; --surface: #3a3a3a; --surface-2: #4f4f4f; --line: #151515; --fg: #f2f2f2; --muted: #c4c4c4; --accent: #5ec23a; --accent-ink: #0b2503; --accent-soft: #2f4a25; --shadow: none;
+  --q-done: #17b26a; --q-boss: #2b1740; --q-cur: #f5c542; --q-cur-ink: #3a2a00; --q-ground: #7a5230; --q-frame: #6e6e6e; --q-frame2: #2b2b2b; --sq-light: #d2b77f; --sq-dark: #8a6a3d; --danger: #ff6b5e; color-scheme: dark; }
+[data-qtheme="minecraft"] > section { background-color: #3b2a1c; background-image: linear-gradient(45deg, rgba(0, 0, 0, .14) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, .14) 75%), linear-gradient(45deg, rgba(0, 0, 0, .14) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, .14) 75%); background-size: 28px 28px; background-position: 0 0, 14px 14px; border: 3px solid #151515; border-radius: 0; box-shadow: inset 0 0 0 3px #5b4128; }
+/* ---------- Mario style: sky, bricks, ? blocks, red ---------- */
+[data-qtheme="mario"] { --bg: #5c94fc; --surface: #fff7de; --surface-2: #ffe39a; --line: #1b1030; --fg: #1b1030; --muted: #2e2e5e; --accent: #e52521; --accent-ink: #ffffff; --accent-soft: #ffd9d6; --shadow: none;
+  --q-done: #b57b3d; --q-boss: #6b7280; --q-cur: #fbd000; --q-cur-ink: #3a2400; --q-ground: #c84c0c; --q-frame: #1b1030; --q-frame2: #fbd000; --sq-light: #fde9a3; --sq-dark: #c8742a; --danger: #b3261e; color-scheme: light; }
+[data-qtheme="mario"] > section { background: linear-gradient(#5c94fc, #a9ccff 70%, #d8e8ff); border: 3px solid #1b1030; border-radius: 0; }
+
+/* shared by both pixel themes */
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) :is(h2, h3, .g-title, .rep-head) { font-family: 'Press Start 2P', monospace; font-size: .8rem; line-height: 1.7; letter-spacing: 0; text-transform: none; }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) .g-title { font-size: .68rem; }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) :is(.gcard, .quest, .track-idea, .feedback, .track-win, .lesson, .q-b, .q-chip, .subtabs, .subtabs button, .g-icon, select) { border-radius: 0; }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) :is(.gcard, .quest, .track-idea, .feedback, .lesson) { border: 3px solid var(--line); box-shadow: inset 3px 3px 0 rgba(255, 255, 255, .18), inset -3px -3px 0 rgba(0, 0, 0, .22); }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) button { border-radius: 0; border: 2px solid var(--line); box-shadow: inset 3px 3px 0 rgba(255, 255, 255, .3), inset -3px -3px 0 rgba(0, 0, 0, .3); }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) :is(.qnode, .node) { clip-path: none; border: 3px solid var(--line); box-shadow: inset 4px 4px 0 rgba(255, 255, 255, .35), inset -4px -4px 0 rgba(0, 0, 0, .35); }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) .qnode.boss { width: 70px; height: 64px; }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) .qsign { background: #a87a43; border: 3px solid #4a3017; color: #fff6d8; box-shadow: inset 0 3px 0 #c99a5c; }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) .qsign small { color: #ffe27a; }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) .board { border-radius: 0; }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) .q-level { border-radius: 0; }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) .q-bar { border-radius: 0; height: 12px; background: rgba(0, 0, 0, .35); }
+:is([data-qtheme="minecraft"], [data-qtheme="mario"]) .q-bar i { border-radius: 0; background: repeating-linear-gradient(90deg, var(--q-cur) 0 8px, color-mix(in srgb, var(--q-cur) 70%, #000) 8px 10px); }
+/* Minecraft blocks */
+[data-qtheme="minecraft"] .qground { height: 14px; width: 84px; border: 2px solid #151515; background: linear-gradient(#5ec23a 0 45%, #7a5230 45%); box-shadow: none; }
+[data-qtheme="minecraft"] .qnode.done, [data-qtheme="minecraft"] .node.done { background: #17b26a; color: #eafff4; }
+[data-qtheme="minecraft"] .qnode.lock { background: #7d7d7d; color: #3a3a3a; opacity: 1; background-image: radial-gradient(#6b6b6b 30%, transparent 32%); background-size: 14px 14px; }
+[data-qtheme="minecraft"] .qnode.boss:not(.lock):not(.done) { background: #2b1740; color: #d9b3ff; box-shadow: inset 4px 4px 0 rgba(180, 120, 255, .35), inset -4px -4px 0 rgba(0, 0, 0, .5), 0 0 14px rgba(160, 90, 255, .6); }
+/* Mario blocks */
+[data-qtheme="mario"] .qground { height: 14px; width: 84px; border: 2px solid #1b1030; background: #c84c0c repeating-linear-gradient(90deg, transparent 0 20px, rgba(0, 0, 0, .35) 20px 22px), repeating-linear-gradient(0deg, transparent 0 6px, rgba(0, 0, 0, .35) 6px 7px); box-shadow: none; }
+[data-qtheme="mario"] .qnode.cur { font-size: 0; animation: qbump 1s steps(2) infinite; }
+[data-qtheme="mario"] .qnode.cur::after { content: '?'; font: 22px 'Press Start 2P', monospace; color: #fff; text-shadow: 3px 3px 0 #8a5a00; }
+@keyframes qbump { 50% { transform: translateY(-4px); } }
+[data-qtheme="mario"] .qnode.done, [data-qtheme="mario"] .node.done { background: #b57b3d; color: #fff6d8; }
+[data-qtheme="mario"] .qnode.lock { background: #8d97a6; color: #3c4452; opacity: 1; }
+[data-qtheme="mario"] .qnode.boss:not(.lock):not(.done) { background: #6b7280; color: #fff; }
+[data-qtheme="mario"] .qsign { background: #e52521; border-color: #1b1030; color: #fff; box-shadow: inset 0 3px 0 #ff6b66; }
+[data-qtheme="mario"] .qsign small { color: #ffe27a; }
+@media (prefers-reduced-motion: reduce) { [data-qtheme="mario"] .qnode.cur { animation: none; } }

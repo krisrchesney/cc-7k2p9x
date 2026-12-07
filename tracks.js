@@ -51,7 +51,7 @@ export async function mountTracks(host, opts) {
         const b = el('button', 'qnode ' + st + (i === t.levels.length - 1 ? ' boss' : '')); b.type = 'button';
         b.setAttribute('aria-label', `${t.title}, level ${i + 1}, ${st === 'done' ? 'done' : st === 'cur' ? 'next' : 'locked'}`);
         if (st === 'lock') { b.disabled = true; b.innerHTML = LOCK; }
-        else if (i === t.levels.length - 1 && st !== 'done') { b.innerHTML = `<span class="crown">${getTheme() === 'fantasy' ? '\u265C\uFE0E' : '\u265A\uFE0E'}</span>`; }
+        else if (i === t.levels.length - 1 && st !== 'done') { b.innerHTML = `<span class="crown">${['fantasy', 'mario'].includes(getTheme()) ? '\u265C\uFE0E' : '\u265A\uFE0E'}</span>`; }
         else if (st === 'done') b.innerHTML = CHECK;
         else b.textContent = String(i + 1);
         b.onclick = () => openTrack(t, i);

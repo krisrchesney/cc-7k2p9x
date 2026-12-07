@@ -2,10 +2,11 @@
 // [data-qtheme] in style.css); the choice is kept on this device.
 const KEY = 'chesscoach.qtheme';
 export const THEMES = [
-  { id: 'dark', name: 'Refined dark' },
-  { id: 'light', name: 'Refined light' },
-  { id: 'fantasy', name: 'Fantasy quest' },
   { id: 'classic', name: 'Classic' },
+  { id: 'dark', name: 'Dark' },
+  { id: 'fantasy', name: 'Fantasy' },
+  { id: 'minecraft', name: 'Minecraft style' },
+  { id: 'mario', name: 'Mario style' },
 ];
 const listeners = new Set();
 let cur = 'dark';
@@ -15,7 +16,7 @@ function apply() {
   for (const id of ['midgame-tab', 'finish-tab']) { const el = document.getElementById(id); if (el) el.dataset.qtheme = cur; }
 }
 export const getTheme = () => cur;
-export const chapterWord = () => (cur === 'fantasy' ? 'Chapter' : 'World');
+export const chapterWord = () => (cur === 'fantasy' ? 'Chapter' : cur === 'minecraft' ? 'Realm' : 'World');
 export function setTheme(id) {
   if (!THEMES.some((t) => t.id === id)) return;
   cur = id;
