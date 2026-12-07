@@ -543,3 +543,26 @@ button.q-btn { min-height: 0; cursor: pointer; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(18px) scale(.9); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } .q-bar i { transition: none; } }
+
+/* ---------- tracks ---------- */
+.track-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.track-head h3 { margin: 0; font: 700 1.15rem/1.2 var(--font-head); }
+.track-idea { margin: 4px 0 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); font-size: .92rem; }
+.path { display: flex; align-items: center; justify-content: space-between; gap: 0; margin: 10px 0 8px; padding: 0; list-style: none; }
+.path li { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+.path li:last-child { flex: 0 0 auto; }
+.path li:not(:last-child)::after { content: ''; flex: 1; height: 4px; margin: 0 3px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 14%, transparent); }
+.path li.passed:not(:last-child)::after { background: #f2b01e; }
+.node { width: 44px; height: 44px; border-radius: 50%; padding: 0; display: grid; place-items: center; font: 700 1rem/1 var(--font-head); border: 2px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; flex: none; position: relative; }
+.node small { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); font-size: .68rem; letter-spacing: 0; color: #f2b01e; white-space: nowrap; }
+.node.done { background: #f2b01e; border-color: #f2b01e; color: #2a1a00; }
+.node.seen { background: var(--surface-2); color: var(--fg); }
+.node.cur { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); animation: pulse 1.8s ease-in-out infinite; }
+.node.sel { outline: 3px solid var(--accent); outline-offset: 2px; }
+.node:disabled { opacity: .5; cursor: not-allowed; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 10%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .node.cur { animation: none; } }
+.level-note { margin: 18px 0 8px; font-weight: 600; }
+.track-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.track-actions button { flex: 1 1 140px; padding: 11px; font-weight: 700; }
+.track-win { padding: 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, #f2c14e 22%, var(--surface)); border: 1px solid #f2c14e; font-weight: 600; }

@@ -9,7 +9,7 @@ const KEY = 'chesscoach.puzzles';
 let DATA = null;
 let loading = null;
 
-const TIPS = {
+export const TIPS = {
   fork: 'Look for one move that attacks two valuable things at once. Knights are the best at it, but queens and pawns fork too.',
   pin: 'A pinned piece cannot move without exposing something behind it. Look for a piece in line with a king or queen.',
   skewer: 'A skewer attacks a valuable piece so it must move, and then you take the piece behind it.',
@@ -51,6 +51,8 @@ const saveOne = (id, v) => { try { const p = prog(); p[id] = v; localStorage.set
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
+export async function puzzleById(id) { const d = await loadData(); return d.puzzles.find((x) => x.id === id) || null; }
+
 // mount(container, { groups: ['mid'], title, intro, getEngine })
 export async function mountPuzzles(container, opts) {
   const data = await loadData();
@@ -60,8 +62,8 @@ export async function mountPuzzles(container, opts) {
 
   container.innerHTML = '';
   const wrap = el('section', 'puzzles');
-  wrap.appendChild(el('h3', 'rep-head', opts.title));
-  if (opts.intro) wrap.appendChild(el('p', 'note small', opts.intro));
+  if (!opts.player) wrap.appendChild(el('h3', 'rep-head', opts.title));
+  if (opts.intro && !opts.player) wrap.appendChild(el('p', 'note small', opts.intro));
   const bar = el('div', 'row');
   const sel = el('select'); sel.setAttribute('aria-label', 'Puzzle theme');
   const all = el('option', '', 'Mixed'); all.value = 'all'; sel.appendChild(all);
@@ -69,9 +71,9 @@ export async function mountPuzzles(container, opts) {
   const next = el('button', 'primary', 'Next puzzle'); next.type = 'button';
   const count = el('span', 'note small');
   bar.append(sel, next, count);
-  wrap.appendChild(bar);
+  if (!opts.player) wrap.appendChild(bar);
   const weak = el('div', 'note small weak');
-  wrap.appendChild(weak);
+  if (!opts.player) wrap.appendChild(weak);
 
   const area = el('div', 'lesson-area puzzle-area');
   const bw = el('div', 'board-wrap'); const bd = el('div', 'board'); bd.setAttribute('aria-label', 'Chess board'); bw.appendChild(bd);
@@ -80,6 +82,7 @@ export async function mountPuzzles(container, opts) {
   for (const b of [hintB, showB, skipB, threatB]) b.type = 'button';
   threatB.hidden = true;
   ctl.append(threatB, hintB, showB, skipB);
+  if (opts.player) skipB.hidden = true;
   const panel = el('div', 'panel');
   const title = el('div', 'status'); const prompt = el('div', 'book'); const msg = el('div', 'feedback'); const hintBox = el('div', 'hintbox'); const why = el('div', 'explain');
   panel.append(title, prompt, msg, hintBox, why);
@@ -215,6 +218,7 @@ export async function mountPuzzles(container, opts) {
 
   function finish(ok, note) {
     S.done = true; S.busy = false;
+    const hints = S.att ? S.att.hints : 0, shown = !!(S.att && S.att.shown);
     saveOne(S.p.id, { ok, tries: S.tries });
     endAttempt(S.att, ok ? 'solved' : (S.att && S.att.shown ? 'shown' : 'failed'), { firstTry: ok && !S.tries });
     msg.textContent = note;
@@ -223,6 +227,7 @@ export async function mountPuzzles(container, opts) {
     count.textContent = `${S.list.filter((x) => p[x.id] && p[x.id].ok).length} of ${S.list.length} solved`;
     showWeak();
     draw();
+    if (S.hooks) S.hooks.onDone({ ok, tries: S.tries, hints, shown });
   }
 
   function onMove(from, to) {
@@ -289,7 +294,7 @@ export async function mountPuzzles(container, opts) {
     const my = S.run;
     const step = () => {
       if (my !== S.run) return;
-      if (S.idx >= moves.length) return finish(false, 'That was the answer. Try the next one.');
+      if (S.idx >= moves.length) return finish(false, S.hooks ? 'That was the answer. Study it, then carry on.' : 'That was the answer. Try the next one.');
       const m = playUci(moves[S.idx]); S.idx++;
       msg.textContent = `${m.san}…`;
       S.timer = setTimeout(step, 900);
@@ -321,6 +326,9 @@ export async function mountPuzzles(container, opts) {
   const goNext = () => { const n = S.i + 1; if (n >= S.list.length) { buildList(); start(0); } else start(n); };
   next.onclick = () => { S.hops = 0; goNext(); };
   sel.onchange = () => { S.hops = 0; buildList(); start(0); };
+  if (opts.player) {
+    return { play(p, hooks) { S.hooks = hooks || null; S.list = [p]; start(0); }, stop() { S.run++; clearTimeout(S.timer); } };
+  }
   buildList();
   if (S.list.length) {
     // show the first puzzle without scrolling the page

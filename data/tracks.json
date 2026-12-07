@@ -1,0 +1,487 @@
+{
+ "mid": [
+  {
+   "id": "hangingPiece",
+   "theme": "hangingPiece",
+   "title": "Free pieces",
+   "icon": "🎁",
+   "levels": [
+    {
+     "id": "3edES",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "61rVx",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "42tva",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "4W74h",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "0OxXD",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "BENM0",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "fork",
+   "theme": "fork",
+   "title": "Forks",
+   "icon": "🍴",
+   "levels": [
+    {
+     "id": "154cq",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "1ZkRh",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "95HRQ",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "5dCKK",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "9BYO3",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "A0x58",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "pin",
+   "theme": "pin",
+   "title": "Pins",
+   "icon": "📌",
+   "levels": [
+    {
+     "id": "5gVSs",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "3qRir",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "7whqe",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "EM83o",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "GXo24",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "FylHN",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "skewer",
+   "theme": "skewer",
+   "title": "Skewers",
+   "icon": "🗡️",
+   "levels": [
+    {
+     "id": "6vTuR",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "F8CG9",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "7iTvj",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "9QuLx",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "95WYz",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "3UGJt",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "discoveredAttack",
+   "theme": "discoveredAttack",
+   "title": "Discovered attacks",
+   "icon": "💥",
+   "levels": [
+    {
+     "id": "Cz6RO",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "1u7j3",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "2Neeu",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "9Aixr",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "BJajl",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "570ho",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "trappedPiece",
+   "theme": "trappedPiece",
+   "title": "Trapped pieces",
+   "icon": "🪤",
+   "levels": [
+    {
+     "id": "0COYv",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "6xby7",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "4Am3z",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "5RhjL",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "9eROC",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "Dvb5F",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "defensiveMove",
+   "theme": "defensiveMove",
+   "title": "Defend!",
+   "icon": "🛡️",
+   "levels": [
+    {
+     "id": "8Mguu",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "A7KJY",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "GJkmQ",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "5uZhj",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "6VlTY",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "E2wtA",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "sacrifice",
+   "theme": "sacrifice",
+   "title": "Smart sacrifices",
+   "icon": "💎",
+   "levels": [
+    {
+     "id": "BFVMq",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "7gloa",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "724kJ",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "Dm54p",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "6guLo",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "8PPBk",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  }
+ ],
+ "finish": [
+  {
+   "id": "mateLadder",
+   "theme": "mateIn2",
+   "title": "The checkmate ladder",
+   "icon": "♚",
+   "idea": "Start with mate in 1, then 2, then 3. Always begin with your checks.",
+   "levels": [
+    {
+     "id": "2yHUh",
+     "note": "Warm-up: mate in one move."
+    },
+    {
+     "id": "1GzrM",
+     "note": "Mate in one, a little harder to see."
+    },
+    {
+     "id": "6AeO4",
+     "note": "Now mate in two: a move, their reply, then mate."
+    },
+    {
+     "id": "FOgWx",
+     "note": "Mate in two, a bit sneakier."
+    },
+    {
+     "id": "8q4Bc",
+     "note": "Mate in three: plan the whole sequence."
+    },
+    {
+     "id": "1hTvJ",
+     "note": "Boss level: mate in three, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "backRankMate",
+   "theme": "backRankMate",
+   "title": "Back-rank mates",
+   "icon": "🧱",
+   "levels": [
+    {
+     "id": "5OhDq",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "4CGmY",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "AWnfO",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "3NqI7",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "1JNKY",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "1756r",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "smotheredMate",
+   "theme": "smotheredMate",
+   "title": "Smothered mates",
+   "icon": "🐴",
+   "levels": [
+    {
+     "id": "1P2tL",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "AUqCu",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "DuDR6",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "E9rwK",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "5LVpI",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "99rzR",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "promotion",
+   "theme": "promotion",
+   "title": "Promote the pawn",
+   "icon": "👑",
+   "levels": [
+    {
+     "id": "G2nwq",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "2fKdo",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "66v2e",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "9wrT8",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "63laB",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "7juhO",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "pawnEndgame",
+   "theme": "pawnEndgame",
+   "title": "Pawn endings",
+   "icon": "♟️",
+   "levels": [
+    {
+     "id": "5AEtU",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "0oUiF",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "Chg0K",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "26gwP",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "EdnR3",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "CTk6Q",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "rookEndgame",
+   "theme": "rookEndgame",
+   "title": "Rook endings",
+   "icon": "🏰",
+   "levels": [
+    {
+     "id": "5wJD8",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "Cbdwk",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "5nwBq",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "G8Q64",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "3zXha",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "7Fm9r",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  },
+  {
+   "id": "queenEndgame",
+   "theme": "queenEndgame",
+   "title": "Queen endings",
+   "icon": "👸",
+   "levels": [
+    {
+     "id": "3c5Fh",
+     "note": "Warm-up: the idea in its simplest form."
+    },
+    {
+     "id": "4FzmX",
+     "note": "Same idea, a little less obvious."
+    },
+    {
+     "id": "9LC7z",
+     "note": "Same idea again. Look carefully."
+    },
+    {
+     "id": "67z7T",
+     "note": "Harder: there may be an extra step."
+    },
+    {
+     "id": "43n5G",
+     "note": "Tough one. Use everything you learned."
+    },
+    {
+     "id": "9p6Xv",
+     "note": "Boss level! The same idea, well hidden."
+    }
+   ]
+  }
+ ]
+}

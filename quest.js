@@ -7,7 +7,7 @@ const listeners = new Set();
 let combo = 0; // puzzles solved on the first try in a row (this visit)
 
 const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
-const blank = () => ({ xp: 0, days: [], goalDay: '', goalN: 0, goalPaid: false, seen: {}, seenDay: '', solved: 0, first: 0, items: {}, badges: {} });
+const blank = () => ({ xp: 0, days: [], goalDay: '', goalN: 0, goalPaid: false, seen: {}, seenDay: '', solved: 0, first: 0, items: {}, badges: {}, tracks: {} });
 
 function load() {
   try { const q = JSON.parse(localStorage.getItem(KEY) || 'null'); return q && typeof q === 'object' ? { ...blank(), ...q } : blank(); } catch { return blank(); }
@@ -34,6 +34,8 @@ export const BADGES = [
   { id: 'drills', icon: '🎯', name: 'Drill sergeant', how: 'Finish 5 different drills', ok: (q) => Object.keys(q.items).length >= 5 },
   { id: 'fire', icon: '🔥', name: 'On fire', how: 'Practice 3 days in a row', ok: (q) => streakOf(q) >= 3 },
   { id: 'week', icon: '🏆', name: 'Week warrior', how: 'Practice 7 days in a row', ok: (q) => streakOf(q) >= 7 },
+  { id: 'track1', icon: '🧗', name: 'Track clear', how: 'Finish a whole track', ok: (q) => Object.keys(q.tracks).length >= 1 },
+  { id: 'track4', icon: '🗺️', name: 'Trailblazer', how: 'Finish 4 tracks', ok: (q) => Object.keys(q.tracks).length >= 4 },
   { id: 'lv3', icon: '♗', name: 'Bishop', how: 'Reach level 3', ok: (q) => levelOf(q.xp) >= 3 },
   { id: 'lv5', icon: '♕', name: 'Queen', how: 'Reach level 5', ok: (q) => levelOf(q.xp) >= 5 },
 ];
@@ -85,6 +87,24 @@ export function award(rec) {
   unlocked.forEach((b) => { q.badges[b.id] = day; });
   save(q);
   toast(msgs.concat(parts).join(' · '));
+  if (after > before) setTimeout(() => toast(`⬆️ Level ${after}: ${titleOf(after)}!`, 'big'), 900);
+  unlocked.forEach((b, i) => setTimeout(() => toast(`${b.icon} Badge: ${b.name}`, 'big'), 1700 + i * 900));
+  listeners.forEach((f) => f());
+}
+
+// A whole track finished: a one-time bonus.
+export function trackDone(id, title) {
+  const q = load();
+  if (q.tracks[id]) return;
+  q.tracks[id] = today();
+  const before = levelOf(q.xp);
+  q.xp += 30;
+  const day = today();
+  const unlocked = BADGES.filter((b) => !q.badges[b.id] && b.ok(q));
+  unlocked.forEach((b) => { q.badges[b.id] = day; });
+  save(q);
+  toast(`🏆 Track clear: ${title} +30 XP`, 'big');
+  const after = levelOf(q.xp);
   if (after > before) setTimeout(() => toast(`⬆️ Level ${after}: ${titleOf(after)}!`, 'big'), 900);
   unlocked.forEach((b, i) => setTimeout(() => toast(`${b.icon} Badge: ${b.name}`, 'big'), 1700 + i * 900));
   listeners.forEach((f) => f());
@@ -170,6 +190,7 @@ export function questImport(o) {
   q.days = [...new Set([...q.days, ...(Array.isArray(o.days) ? o.days.filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)) : [])])].sort().slice(-400);
   q.items = { ...q.items, ...(o.items && typeof o.items === 'object' ? o.items : {}) };
   q.badges = { ...q.badges, ...(o.badges && typeof o.badges === 'object' ? o.badges : {}) };
+  q.tracks = { ...q.tracks, ...(o.tracks && typeof o.tracks === 'object' ? o.tracks : {}) };
   save(q);
   listeners.forEach((f) => f());
   return true;
