@@ -490,3 +490,8 @@ body.locked > header, body.locked > nav, body.locked > main { display: none; }
 .puzzles { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; }
 .puzzles .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .puzzle-area .controls { grid-column: 1; }
+
+/* Finish: worked-example buttons stay small and on one line */
+#finish-examples, #finish-watchbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+#finish-examples button, #finish-watchbar button { padding: 4px 10px; font-size: .85rem; min-height: 0; }
+#finish-examples .note { margin: 0 2px 0 0; }

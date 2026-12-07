@@ -270,10 +270,10 @@ function renderExampleButtons(d) {
   const box = $('finish-examples');
   box.innerHTML = '';
   if (!d.examples || !d.examples.length) return;
-  const label = document.createElement('span'); label.className = 'note small'; label.textContent = 'Lost? Watch it first:';
+  const label = document.createElement('span'); label.className = 'note small'; label.textContent = 'Watch:';
   box.appendChild(label);
   d.examples.forEach((ex, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = `▶ Watch ${ex.title.toLowerCase()}`;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = `▶ ${ex.title}`;
     b.onclick = () => startExample(i);
     box.appendChild(b);
   });
