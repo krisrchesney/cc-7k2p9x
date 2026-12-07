@@ -7,6 +7,7 @@ export const THEMES = [
   { id: 'fantasy', name: 'Fantasy' },
   { id: 'minecraft', name: 'Minecraft style' },
   { id: 'mario', name: 'Mario style' },
+  { id: 'scifi', name: 'Sci-fi' },
 ];
 const listeners = new Set();
 let cur = 'dark';
@@ -16,7 +17,7 @@ function apply() {
   for (const id of ['midgame-tab', 'finish-tab']) { const el = document.getElementById(id); if (el) el.dataset.qtheme = cur; }
 }
 export const getTheme = () => cur;
-export const chapterWord = () => (cur === 'fantasy' ? 'Chapter' : cur === 'minecraft' ? 'Realm' : 'World');
+export const chapterWord = () => (cur === 'fantasy' ? 'Chapter' : cur === 'minecraft' ? 'Realm' : cur === 'scifi' ? 'Sector' : 'World');
 export function setTheme(id) {
   if (!THEMES.some((t) => t.id === id)) return;
   cur = id;

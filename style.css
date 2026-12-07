@@ -671,3 +671,40 @@ button.q-btn { min-height: 0; cursor: pointer; }
 [data-qtheme="mario"] .qsign { background: #e52521; border-color: #1b1030; color: #fff; box-shadow: inset 0 3px 0 #ff6b66; }
 [data-qtheme="mario"] .qsign small { color: #ffe27a; }
 @media (prefers-reduced-motion: reduce) { [data-qtheme="mario"] .qnode.cur { animation: none; } }
+
+/* ---------- Sci-fi: a starship console. Deep space, cyan light, hexagon waypoints ---------- */
+[data-qtheme="scifi"] { --bg: #050914; --surface: #0b1426; --surface-2: #12213a; --line: #1f4a63; --fg: #d9f4ff; --muted: #7fa6bd; --accent: #22e1ff; --accent-ink: #001a22; --accent-soft: #0f2c3d; --shadow: none;
+  --q-done: #19c2a0; --q-boss: #8b3dff; --q-ground: #22e1ff; --q-frame: #0b1426; --q-frame2: #22e1ff; --sq-light: #a9bccd; --sq-dark: #345a78; --danger: #ff6b8a;
+  --font-head: 'Orbitron', 'Inter', sans-serif; --font-body: 'Rajdhani', 'Inter', sans-serif; font-size: 1.08rem; color-scheme: dark; }
+[data-qtheme="scifi"] > section { background: radial-gradient(ellipse at 50% -10%, #12395a 0%, rgba(5, 9, 20, 0) 62%), repeating-linear-gradient(0deg, rgba(34, 225, 255, .06) 0 1px, transparent 1px 30px), repeating-linear-gradient(90deg, rgba(34, 225, 255, .06) 0 1px, transparent 1px 30px), #050914; border: 1px solid #1f4a63; border-radius: 3px; box-shadow: inset 0 0 40px rgba(34, 225, 255, .1), 0 0 18px rgba(34, 225, 255, .12); }
+[data-qtheme="scifi"] :is(h2, h3, .g-title, .rep-head) { font-family: 'Orbitron', sans-serif; text-transform: uppercase; letter-spacing: .1em; font-size: .9rem; }
+[data-qtheme="scifi"] .g-title { font-size: .78rem; }
+[data-qtheme="scifi"] button { font-family: 'Orbitron', sans-serif; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; border-radius: 2px; border-color: #1f4a63; }
+[data-qtheme="scifi"] button.primary { box-shadow: 0 0 12px rgba(34, 225, 255, .45); }
+[data-qtheme="scifi"] :is(.gcard, .quest, .track-idea, .feedback, .track-win, .lesson) { border: 1px solid #1f4a63; border-radius: 2px; background-color: rgba(11, 20, 38, .85); box-shadow: inset 0 0 22px rgba(34, 225, 255, .07), 0 0 0 1px rgba(34, 225, 255, .1); }
+[data-qtheme="scifi"] .gcard.done { border-color: #22e1ff; }
+[data-qtheme="scifi"] .g-icon { border-radius: 2px; background: #0f2c3d; color: #22e1ff; }
+[data-qtheme="scifi"] .quest { background-image: linear-gradient(135deg, #0f2c3d, #12213a); }
+[data-qtheme="scifi"] .q-level { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); border-radius: 0; box-shadow: none; width: 52px; height: 48px; font-family: 'Orbitron', sans-serif; font-size: 1rem; }
+[data-qtheme="scifi"] .q-bar { border-radius: 0; height: 8px; background: #0b1426; border: 1px solid #1f4a63; }
+[data-qtheme="scifi"] .q-bar i { border-radius: 0; background: linear-gradient(90deg, #22e1ff, #8b3dff); box-shadow: 0 0 10px #22e1ff; }
+[data-qtheme="scifi"] .q-chip { border-radius: 2px; }
+[data-qtheme="scifi"] .subtabs, [data-qtheme="scifi"] .subtabs button { border-radius: 2px; }
+[data-qtheme="scifi"] .subtabs button.on { box-shadow: 0 0 10px rgba(34, 225, 255, .35); color: #22e1ff; }
+[data-qtheme="scifi"] .board { border: 2px solid #22e1ff; border-radius: 0; box-shadow: 0 0 16px rgba(34, 225, 255, .5); }
+[data-qtheme="scifi"] .qsign { background: linear-gradient(90deg, rgba(34, 225, 255, .16), transparent); border: 1px solid #1f4a63; border-left: 4px solid #22e1ff; color: #d9f4ff; font: 700 .72rem/1.7 'Orbitron', sans-serif; letter-spacing: .12em; }
+[data-qtheme="scifi"] .qsign small { font: 700 .66rem/1.7 'Orbitron', sans-serif; color: #22e1ff; }
+[data-qtheme="scifi"] .qground { width: 90px; height: 2px; background: #22e1ff; box-shadow: 0 0 10px #22e1ff; margin-top: 8px; }
+[data-qtheme="scifi"] .qnode { width: 62px; height: 56px; border: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); font: 700 1rem 'Orbitron', sans-serif; box-shadow: none; }
+[data-qtheme="scifi"] .qnode.cur { background: #22e1ff; color: #001a22; animation: qpulse 1.8s ease-in-out infinite; }
+[data-qtheme="scifi"] .qnode.done { background: #19c2a0; color: #00231c; box-shadow: none; }
+[data-qtheme="scifi"] .qnode.lock { background: #12213a; color: #4d7189; opacity: 1; }
+[data-qtheme="scifi"] .qnode.boss { width: 74px; height: 66px; }
+[data-qtheme="scifi"] .qnode.boss:not(.lock):not(.done) { background: #8b3dff; color: #fff; }
+[data-qtheme="scifi"] .qplat:has(.cur) { filter: drop-shadow(0 0 8px #22e1ff); }
+[data-qtheme="scifi"] .qplat:has(.boss:not(.lock):not(.done)) { filter: drop-shadow(0 0 8px #8b3dff); }
+@keyframes qpulse { 50% { filter: brightness(1.25); } }
+[data-qtheme="scifi"] .node { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); border-radius: 0; font-family: 'Orbitron', sans-serif; }
+[data-qtheme="scifi"] .node.done { background: #19c2a0; color: #00231c; }
+[data-qtheme="scifi"] .node.cur { background: #22e1ff; color: #001a22; }
+@media (prefers-reduced-motion: reduce) { [data-qtheme="scifi"] .qnode.cur { animation: none; } }
