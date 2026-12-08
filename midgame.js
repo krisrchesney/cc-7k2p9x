@@ -9,6 +9,7 @@ import { startAttempt, endAttempt } from './trainlog.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'chesscoach.midgame';
+const TRACK_TITLES = { hangingPiece: 'Free pieces', defensiveMove: 'Defend!', fork: 'Forks', discoveredAttack: 'Discovered attacks', trappedPiece: 'Trapped pieces', pin: 'Pins', skewer: 'Skewers', sacrifice: 'Smart sacrifices' };
 
 let DATA = { lessons: [], drills: [] };
 let getEngine = () => null;
@@ -49,12 +50,24 @@ function renderLessons() {
     const ul = document.createElement('ul');
     for (const p of l.points) { const li = document.createElement('li'); li.textContent = p; ul.appendChild(li); }
     det.append(sum, ul);
+    if (l.practice) { // a lesson leads straight into the track that practices it
+      const prow = document.createElement('div'); prow.className = 'row';
+      for (const id of l.practice) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'primary'; b.textContent = 'Practice: ' + (TRACK_TITLES[id] || id);
+        b.onclick = () => {
+          const tab = document.querySelector('#midgame-tab .subtabs button'); if (tab) tab.click();
+          const card = document.querySelector(`#mid-tracks .gcard[data-track="${id}"] button`); if (card) { card.click(); }
+        };
+        prow.appendChild(b);
+      }
+      det.appendChild(prow);
+    }
     if (l.tryIds) {
       const row = document.createElement('div'); row.className = 'row';
       for (const id of l.tryIds) {
         const d = DATA.drills.find((x) => x.id === id);
         if (!d) continue;
-        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Try: ' + d.title.replace(/^Your game: /, '');
+        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Try: ' + d.title.replace(/^Real game: /, '');
         btn.onclick = () => open(id);
         row.appendChild(btn);
       }
@@ -73,8 +86,8 @@ function renderDrills() {
     const t = prog[d.id];
     const stars = !t ? 0 : t === 1 ? 3 : t === 2 ? 2 : 1;
     box.appendChild(gameCard({
-      icon: '🎯', title: d.title.replace(/^Your game: /, ''), blurb: d.prompt, stars,
-      note: t ? (t === 1 ? 'first try' : `${t} tries`) : 'from your game',
+      icon: '🎯', title: d.title.replace(/^Real game: /, ''), blurb: d.prompt, stars,
+      note: t ? (t === 1 ? 'first try' : `${t} tries`) : 'from a real game',
       button: stars ? 'Play again' : 'Play', onGo: () => open(d.id),
     }));
   }

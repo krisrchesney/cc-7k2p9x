@@ -65,6 +65,7 @@ export async function mountTracks(host, opts) {
         stars: full ? 3 : n ? 1 : 0, note: `${n}/${t.levels.length} levels`,
         button: full ? 'Replay' : n ? 'Continue' : 'Start', onGo: () => openTrack(t),
       });
+      card.dataset.track = t.id;
       if (t === nextT) { card.classList.add('gnext'); card.appendChild(el('span', 'qnext', 'Next up')); }
       grid.appendChild(card);
     });
@@ -79,7 +80,12 @@ export async function mountTracks(host, opts) {
     const back = el('button', '', '← All tracks'); back.type = 'button';
     back.onclick = () => { if (S.player) S.player.stop(); view.hidden = true; listView.hidden = false; drawList(); };
     head.append(back, el('h3', '', `${t.icon} ${t.title}`));
-    const idea = el('div', 'track-idea'); idea.textContent = t.idea || TIPS[t.theme] || '';
+    const idea = el('div', 'track-idea');
+    if (t.guide) {
+      const ul = el('ul', 'track-guide');
+      for (const [k, label] of [['spot', 'How to spot it'], ['mistake', 'The usual mistake'], ['check', 'Check before you play']]) { const li = el('li'); li.append(el('b', '', label + ': '), document.createTextNode(t.guide[k])); ul.appendChild(li); }
+      idea.appendChild(ul);
+    } else idea.textContent = t.idea || TIPS[t.theme] || '';
     S.pathEl = el('ol', 'path');
     S.noteEl = el('div', 'level-note');
     S.playerEl = el('div'); S.playerEl.id = `${opts.kind}-track-player`;

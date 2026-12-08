@@ -109,6 +109,10 @@ fin = [ladder()] + [single(*t) for t in FIN]
 for t in fin:
     if t['id'] == 'pawnEndgame':
         t['idea'] = 'In pawn endings the king is the strongest piece. Count the squares, and think about the opposition. Tip: do the Win it and Save it drills (king and pawn, the opposition) first.'
+GUIDE = json.load(open('tools/track_guide.json', encoding='utf-8'))
+for t in mid + fin:
+    g = GUIDE[t['id']]
+    t['guide'] = {'spot': g[0], 'mistake': g[1], 'check': g[2]}
 json.dump({'mid': mid, 'finish': fin}, open('data/tracks.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 byid = {p['id']: p for p in PUZ}
 for t in mid + fin:

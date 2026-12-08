@@ -13,6 +13,10 @@
    "tryIds": [
     "m59",
     "m55"
+   ],
+   "practice": [
+    "hangingPiece",
+    "defensiveMove"
    ]
   },
   {
@@ -28,6 +32,9 @@
    "tryIds": [
     "m57",
     "m73"
+   ],
+   "practice": [
+    "hangingPiece"
    ]
   },
   {
@@ -50,6 +57,9 @@
     "Do not move the pawns in front of your castled king without a reason. They are its shield.",
     "If their king is exposed, look for checks and attacks: the fastest wins come from there.",
     "Before you grab a pawn, check that your own king cannot be attacked in return."
+   ],
+   "practice": [
+    "defensiveMove"
    ]
   },
   {
@@ -61,6 +71,9 @@
     "Do not grab extra pawns if it gives their pieces a way into your camp.",
     "Make forcing moves when you have them. Quiet moves give the opponent time to set tricks.",
     "Keep doing the 3-second check every single move, even when you are far ahead. Games are most often lost from a winning position by one skipped check."
+   ],
+   "practice": [
+    "defensiveMove"
    ]
   },
   {
@@ -72,6 +85,11 @@
     "Look for forks, discovered checks and traps. A move that sets a trap beats a move that only defends.",
     "Keep making the best move you can: an opponent who is far ahead often relaxes and makes a mistake.",
     "Aim for the draw if the win is gone: look for stalemate tricks and perpetual checks."
+   ],
+   "practice": [
+    "fork",
+    "discoveredAttack",
+    "trappedPiece"
    ]
   },
   {
@@ -112,40 +130,40 @@
  "drills": [
   {
    "id": "m55",
-   "title": "Your game: a free bishop",
-   "from": "your game vs Casual",
+   "title": "Real game: a free bishop",
+   "from": "a real game vs a bot",
    "fen": "4r1r1/1b6/P2k2p1/6B1/P2P4/3B4/6PP/R5K1 w - - 0 28",
    "prompt": "White to move. You are far ahead. Before you play anything, list every capture and every check. What wins something?",
    "why": "axb7 wins Black's loose bishop, and Bf4+ is a strong check too. In the game Bc4 did neither and a lead of 7.9 pawns shrank to 3.7. List their loose pieces first."
   },
   {
    "id": "m57",
-   "title": "Your game: the attacked bishop",
-   "from": "your game vs Casual",
+   "title": "Real game: the attacked bishop",
+   "from": "a real game vs a bot",
    "fen": "4r1r1/8/P2k2p1/3b2B1/P1BP4/8/6PP/R5K1 w - - 2 29",
    "prompt": "White to move. Black just played Bd5, attacking your bishop on c4, which nothing defends. What do you do?",
    "why": "The bishop on c4 was attacked and nothing defended it. Moving it with a check (Bf4+), or to safety (Bd3, Bf1), keeps the lead. In the game Rc1 ignored it and the bishop was lost."
   },
   {
    "id": "m59",
-   "title": "Your game: the check you missed",
-   "from": "your game vs Casual",
+   "title": "Real game: the check you missed",
+   "from": "a real game vs a bot",
    "fen": "r5r1/8/P2k2p1/3b2B1/P1BP4/8/6PP/2R3K1 w - - 4 30",
    "prompt": "White to move. List your checks before you play anything quiet. Is there one that wins?",
    "why": "A check (Bf4+ or Be7+) keeps the initiative and your pieces safe. In the game h4 was played instead, and a won game became a draw. List every check first."
   },
   {
    "id": "m73",
-   "title": "Your game: the second hanging bishop",
-   "from": "your game vs Casual",
+   "title": "Real game: the second hanging bishop",
+   "from": "a real game vs a bot",
    "fen": "3k2r1/2R5/3P2p1/P7/1r3B1P/8/6P1/6K1 w - - 1 37",
    "prompt": "White to move. Which of your pieces is attacked, and does anything defend it?",
    "why": "Bg5+ moves the attacked bishop with check and leads to a forced checkmate in 5. In the game a6 ignored the threat and cost the bishop. The attacked piece and the check were both there to see."
   },
   {
    "id": "m25",
-   "title": "Your game: a trade that helped them",
-   "from": "your game vs Casual",
+   "title": "Real game: a trade that helped them",
+   "from": "a real game vs a bot",
    "fen": "1rbqk1nr/pp1n4/4pppp/1Bp5/3PP1N1/2P2Q2/P1P3PP/R1B2RK1 w k - 2 13",
    "prompt": "White to move. You can take on f6 with check. Before you do, ask what the trade gives Black.",
    "why": "Nxf6+ trades off your strongest attacking knight and lets Black's pieces breathe: the lead fell by about 3 pawns. Qg3, Ne5 or Bf4 keep the pressure on. Ask before every trade: who does this help?"

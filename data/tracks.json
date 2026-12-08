@@ -30,7 +30,12 @@
      "id": "0gK52",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "List their pieces and ask of each one: what protects it? A piece with no protector, or one attacked more times than it is protected, is loose.",
+    "mistake": "Grabbing a piece without checking what they get back: a recapture, or a check that wins something bigger.",
+    "check": "Before I take: can they recapture? Does taking open a line to my king or leave one of my pieces loose?"
+   }
   },
   {
    "id": "defensiveMove",
@@ -62,7 +67,12 @@
      "id": "CgQEg",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "Ask what their last move did. Which of my pieces does it attack, and which square does it now threaten?",
+    "mistake": "Playing a good-looking move that ignores the threat, or defending with a piece that can itself be attacked.",
+    "check": "There are three answers to a threat: move the piece, protect it, or take or block the attacker. After my move, can they still take something or give a check that wins something?"
+   }
   },
   {
    "id": "fork",
@@ -94,7 +104,12 @@
      "id": "72UZ0",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "Find a square where one of my pieces would attack two of theirs at once. It works best when one target is the king or is worth more than my forking piece.",
+    "mistake": "Forking with a piece they can simply capture, or forgetting that a check from them first can save both targets.",
+    "check": "Is the forking square safe? If the fork is a check, they must answer it, and then I take the other piece."
+   }
   },
   {
    "id": "pin",
@@ -126,7 +141,12 @@
      "id": "9j3Kj",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "Look along rows, columns and diagonals for my bishop, rook or queen aiming at a piece with something worth more (the king or the queen) behind it.",
+    "mistake": "Thinking a pin wins by itself. A pinned piece can still be protected, so I usually need to attack it again.",
+    "check": "Can I attack the pinned piece one more time? Can they break the pin by blocking, taking my pinning piece, or moving the piece behind?"
+   }
   },
   {
    "id": "skewer",
@@ -158,7 +178,12 @@
      "id": "49vfB",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "A skewer is a pin in reverse: attack the more valuable piece first so it has to move, then take what stands behind it.",
+    "mistake": "Starting a line attack when the piece behind is protected, or worth less than what I risk.",
+    "check": "When the front piece moves, can I really take the piece behind? Is my attacking piece safe?"
+   }
   },
   {
    "id": "trappedPiece",
@@ -190,7 +215,12 @@
      "id": "9jRfW",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "Look for a piece with no safe squares: its moves are attacked, blocked by its own pieces, or it is stuck on the edge.",
+    "mistake": "Attacking the piece but leaving it an escape square, or capturing a protected piece that was bait.",
+    "check": "Count each square the piece can go to: is every one attacked or occupied? Can they protect the piece or hit back with a threat?"
+   }
   },
   {
    "id": "discoveredAttack",
@@ -222,7 +252,12 @@
      "id": "2h0Dw",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "One of my pieces stands in front of another (a bishop, rook or queen) that is aimed at something valuable. I move the front piece, and the one behind attacks.",
+    "mistake": "Moving the front piece to a harmless square. That gives them time to deal with the attack.",
+    "check": "Does the piece I move make a threat of its own, such as a check or a capture? Then they face two threats at once."
+   }
   },
   {
    "id": "sacrifice",
@@ -254,7 +289,12 @@
      "id": "1t9g2",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "Ask what the sacrifice gives me: an exposed king, a cleared line, a forced reply, or a bigger capture afterward.",
+    "mistake": "Sacrificing without checking all their replies. Count every check, capture and threat they have.",
+    "check": "Do I end up with more than I gave up, or with checkmate? Is every reply of theirs covered?"
+   }
   }
  ],
  "finish": [
@@ -289,7 +329,12 @@
      "id": "6FB77",
      "note": "Boss level: mate in three, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "List every check first. In a mate in one, one of the checks leaves no escape. In longer mates, the first move is usually a check or a move that takes squares away.",
+    "mistake": "Putting the queen next to the king where it can just be taken, or leaving them no move without giving check (stalemate).",
+    "check": "For each check: where can the king go, can the checking piece be taken, and can the check be blocked?"
+   }
   },
   {
    "id": "backRankMate",
@@ -321,7 +366,12 @@
      "id": "8lrpb",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "A king hemmed in by its own pawns on the back row has no escape from a rook or queen check along that row.",
+    "mistake": "Forgetting my own back row. Before I attack, I make a square for my king (move a pawn one step).",
+    "check": "Can they block, or take the checking piece? Does their king have a flight square?"
+   }
   },
   {
    "id": "promotion",
@@ -353,7 +403,12 @@
      "id": "Alina",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "Count how many moves the pawn needs and what stands in its way. Look for captures or checks that clear the path.",
+    "mistake": "Always choosing a queen. Sometimes a knight is better (it gives check or forks), and a queen can cause stalemate.",
+    "check": "Is the promotion square attacked? Which piece is best there?"
+   }
   },
   {
    "id": "smotheredMate",
@@ -385,7 +440,12 @@
      "id": "DKv6e",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "A king surrounded by its own pieces can be checked by a knight, which jumps over them. A queen sacrifice often forces the last piece into the box.",
+    "mistake": "Looking for a queen or rook mate and missing the knight.",
+    "check": "Count the king's flight squares: are they all blocked by its own pieces? Can a knight reach a square that attacks the king?"
+   }
   },
   {
    "id": "queenEndgame",
@@ -417,7 +477,12 @@
      "id": "7U05v",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "With queens on, checks are everywhere. Look for forks of king and queen, for a perpetual check (for me or against me), and for a pawn that can run to promote.",
+    "mistake": "Pushing a pawn and leaving my own king open to a queen check.",
+    "check": "Where can their queen check from? Is my king safe once the pawn moves?"
+   }
   },
   {
    "id": "rookEndgame",
@@ -449,7 +514,12 @@
      "id": "FEKDe",
      "note": "Boss level! The same idea, well hidden."
     }
-   ]
+   ],
+   "guide": {
+    "spot": "Put the rook behind a passed pawn (mine or theirs), keep my king close to the pawn, and cut their king off along a file or row.",
+    "mistake": "A passive rook stuck defending, or a king that wanders away from the action.",
+    "check": "Is my rook active? Is their king cut off? Am I ahead in the race to promote?"
+   }
   },
   {
    "id": "pawnEndgame",
@@ -482,7 +552,12 @@
      "note": "Boss level! The same idea, well hidden."
     }
    ],
-   "idea": "In pawn endings the king is the strongest piece. Count the squares, and think about the opposition. Tip: do the Win it and Save it drills (king and pawn, the opposition) first."
+   "idea": "In pawn endings the king is the strongest piece. Count the squares, and think about the opposition. Tip: do the Win it and Save it drills (king and pawn, the opposition) first.",
+   "guide": {
+    "spot": "The king is the strongest piece here. Bring it to the key squares in front of the pawn, and count how many moves each side needs to promote.",
+    "mistake": "Pushing pawns before the king is in place, or stepping into the opposition at the wrong moment.",
+    "check": "Count: can their king catch my pawn? When the kings face each other, who has to move?"
+   }
   }
  ]
 }
