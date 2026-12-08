@@ -25,7 +25,7 @@
     document.body.classList.remove('locked');
     const s = document.createElement('script');
     s.type = 'module';
-    s.src = 'app.js';
+    s.src = 'boot.js'; // asks who is playing, then loads app.js
     document.body.appendChild(s);
   }
 

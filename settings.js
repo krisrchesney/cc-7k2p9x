@@ -2,6 +2,7 @@
 // light/dark mode and the game sounds. These apply to the whole app and are kept on this device.
 import { THEMES, getTheme, setTheme, getMode, getModePref, setModePref, toggleMode, onTheme } from './themes.js';
 import { sfx, soundOn, setSound } from './fx.js';
+import { activeName, leavePlayer } from './store.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 function icon(kind) {
@@ -25,7 +26,8 @@ function init() {
   const wrap = mk('span', 'hdr-actions');
   const modeBtn = mk('button', 'hdr-btn'); modeBtn.type = 'button';
   const gear = mk('button', 'hdr-btn'); gear.type = 'button'; gear.title = 'Settings: look, light or dark, sound'; gear.setAttribute('aria-label', 'Settings'); gear.appendChild(icon('gear'));
-  wrap.append(modeBtn, gear);
+  const who = mk('button', 'who-chip'); who.type = 'button'; who.textContent = 'Player: ' + (activeName() || 'Player'); who.title = 'Who is playing. Tap to switch player.';
+  wrap.append(who, modeBtn, gear);
   header.appendChild(wrap);
 
   const dlg = mk('dialog', 'info-dialog app-settings'); dlg.setAttribute('aria-label', 'Settings');
@@ -64,9 +66,14 @@ function init() {
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = soundOn();
     cb.onchange = () => { setSound(cb.checked); if (cb.checked) sfx.good(); };
     row.append(cb, mk('span', '', 'Game sounds on the lesson boards'));
-    dlg.append(head, look, tiles, mh, seg, sh, row);
+    const ph = mk('h3', '', 'Player'); const prow = mk('div', 'as-row');
+    const sw = mk('button', '', 'Switch player or add a new one'); sw.type = 'button';
+    sw.onclick = () => { leavePlayer(); location.reload(); };
+    prow.append(mk('span', '', 'Playing as '), mk('b', '', activeName() || 'nobody'), sw);
+    dlg.append(head, ph, prow, look, tiles, mh, seg, sh, row);
   }
 
+  who.onclick = () => { paintDialog(); if (!dlg.open) dlg.showModal(); };
   gear.onclick = () => { paintDialog(); if (!dlg.open) dlg.showModal(); };
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   onTheme(() => { paintModeBtn(); if (dlg.open) paintDialog(); });

@@ -2,12 +2,12 @@
 // internet (installed to the home screen or just reopened in the browser). While online it stays network first, so
 // updates show up; if the network is slow or gone it uses the saved copy.
 // When you add or rename a file, add it to FILES and change CACHE (tools/check_precache.py checks the list).
-const CACHE = 'chess-coach-v33';
+const CACHE = 'chess-coach-v34';
 const FILES = [
   './', 'index.html', 'style.css', 'gate.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'alternatives.js', 'app.js', 'ask.js', 'board.js', 'book.js', 'calm.js', 'coach.js', 'drill.js', 'engine.js', 'explain.js',
   'feedback.js', 'gamelog.js', 'notation.js', 'openings.js', 'patterns.js', 'play.js', 'profile.js', 'progress.js',
-  'repertoire.js', 'srs.js', 'lessonboard.js', 'trainlog.js', 'traps.js', 'finish.js', 'midgame.js', 'puzzles.js', 'subtabs.js', 'quest.js', 'tracks.js', 'themes.js', 'pexplain.js', 'settings.js', 'maps.js', 'fx.js',
+  'repertoire.js', 'srs.js', 'lessonboard.js', 'trainlog.js', 'traps.js', 'finish.js', 'midgame.js', 'puzzles.js', 'subtabs.js', 'quest.js', 'tracks.js', 'themes.js', 'store.js', 'player.js', 'boot.js', 'pexplain.js', 'settings.js', 'maps.js', 'fx.js',
   'vendor/chess.js', 'vendor/stockfish-19-lite-single.js', 'vendor/stockfish-19-lite-single.wasm',
   'data/traps.json', 'data/finish.json', 'data/midgame.json', 'data/puzzles.json', 'data/tracks.json', 'data/a.txt', 'data/b.txt', 'data/c.txt', 'data/d.txt', 'data/e.txt',
   'data/openings-human/b0.json', 'data/openings-human/b1.json', 'data/openings-human/b2.json', 'data/openings-human/b3.json',

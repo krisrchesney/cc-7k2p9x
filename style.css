@@ -425,14 +425,14 @@ table.games th { color: var(--muted); font-weight: 600; font-size: .75rem; }
 .gopen { white-space: normal; }
 
 /* Family code screen */
-body.locked > header, body.locked > nav, body.locked > main { display: none; }
-#gate { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg); }
-#gate form { width: min(340px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: stretch; }
-#gate .logo { margin: 0 auto; }
-#gate h1 { margin: 0; font-size: 1.4rem; }
-#gate p { margin: 0; color: var(--muted); }
-#gate input { text-align: center; font-size: 1.1rem; }
-#gate .msg { min-height: 1.2em; color: var(--danger, #c0392b); }
+body.locked > header, body.locked > nav, body.locked > #tabs, body.locked > main { display: none !important; }
+#gate, #player-gate { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg); }
+#gate form, #player-gate form { width: min(340px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: stretch; }
+#gate .logo, #player-gate .logo { margin: 0 auto; }
+#gate h1, #player-gate h1 { margin: 0; font-size: 1.4rem; }
+#gate p, #player-gate p { margin: 0; color: var(--muted); }
+#gate input, #player-gate input { text-align: center; font-size: 1.1rem; }
+#gate .msg, #player-gate .msg { min-height: 1.2em; color: var(--danger, #c0392b); }
 
 /* Profile backup box */
 .profile { margin: 16px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
@@ -813,3 +813,8 @@ header .pill + .hdr-actions { margin-left: 0; }
 .giveup-ask { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); border: 1px solid var(--danger); border-radius: var(--radius-sm); padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 .giveup-ask p { flex: 1 0 100%; margin: 0 0 4px; font-weight: 600; }
 .giveup-ask button.danger { background: var(--danger); color: #fff; border-color: transparent; }
+
+/* ---------- players ---------- */
+.pg-list { display: flex; flex-direction: column; gap: 8px; }
+.pg-name { padding: 12px; font-weight: 600; font-size: 1rem; }
+.who-chip { padding: 4px 12px; min-height: 0; height: 36px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); color: var(--fg); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
