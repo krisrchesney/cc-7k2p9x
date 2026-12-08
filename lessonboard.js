@@ -2,6 +2,7 @@
 // It only draws and reports a move attempt; the lesson decides what the move means.
 import { Chess } from './vendor/chess.js';
 import { drawBoard } from './board.js';
+import { sfx } from './fx.js';
 
 export class LessonBoard {
   // el: the board element. onMove(from, to): called when the player picks a legal move for `side`.
@@ -35,12 +36,30 @@ export class LessonBoard {
 
   draw() {
     this.fit();
+    let chk = null, mate = false, g = null;
+    try {
+      g = new Chess(this.opts.fen);
+      if (g.inCheck()) {
+        mate = g.isCheckmate();
+        for (const row of g.board()) for (const p of row) if (p && p.type === 'k' && p.color === g.turn()) chk = p.square;
+      }
+    } catch { /* bad fen: draw without effects */ }
     drawBoard(this.el, {
       fen: this.opts.fen, flipped: this.opts.flipped, last: this.opts.last, hint: this.opts.hint,
-      selected: this.selected, targets: this.targets, anim: this.opts.anim,
+      selected: this.selected, targets: this.targets, anim: this.opts.anim, check: chk, fallen: mate ? chk : null,
       onSquare: (name) => this.click(name),
     });
+    if (this.opts.anim) { // a move was just made: the sound that goes with it
+      if (mate) sfx.mate(); else if (chk) sfx.check(); else if (this.opts.anim.captured || this.opts.anim.ep) sfx.capture(); else sfx.move();
+    }
     this.opts.anim = null; // only animate right after a move
+  }
+
+  // A short shake for a wrong move.
+  nudge() {
+    this.el.classList.remove('nudge'); void this.el.offsetWidth; this.el.classList.add('nudge');
+    sfx.bad();
+    setTimeout(() => this.el.classList.remove('nudge'), 450);
   }
 
   click(name) {

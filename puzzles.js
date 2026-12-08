@@ -4,6 +4,7 @@
 import { Chess } from './vendor/chess.js';
 import { LessonBoard, animOf } from './lessonboard.js';
 import { startAttempt, endAttempt } from './trainlog.js';
+import { confetti } from './fx.js';
 
 const KEY = 'chesscoach.puzzles';
 let DATA = null;
@@ -49,6 +50,7 @@ function loadData() {
 const prog = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
 const saveOne = (id, v) => { try { const p = prog(); p[id] = v; localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* optional */ } };
 
+function sideChip(side) { const c = document.createElement('span'); c.className = 'sidechip ' + side; const d = document.createElement('i'); d.className = 'sdot'; c.append(d, side === 'w' ? 'You play White' : 'You play Black'); return c; }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
 export async function puzzleById(id) { const d = await loadData(); return d.puzzles.find((x) => x.id === id) || null; }
@@ -75,6 +77,8 @@ export async function mountPuzzles(container, opts) {
   const weak = el('div', 'note small weak');
   if (!opts.player) wrap.appendChild(weak);
 
+  const sideTop = el('div', 'sidetop');
+  wrap.appendChild(sideTop);
   const area = el('div', 'lesson-area puzzle-area');
   const bw = el('div', 'board-wrap'); const bd = el('div', 'board'); bd.setAttribute('aria-label', 'Chess board'); bw.appendChild(bd);
   const ctl = el('div', 'controls');
@@ -118,10 +122,12 @@ export async function mountPuzzles(container, opts) {
     if (!S.p) { msg.textContent = 'No puzzles here.'; return; }
     S.att = startAttempt('puzzle:' + container.id, S.p.id, { theme: S.p.theme, rating: S.p.rating });
     S.game = new Chess(S.p.fen); S.idx = 0; S.tries = 0; S.hintLevel = 0; S.hintSq = null; S.done = false; S.busy = true; S.last = null;
+    S.side = S.game.turn() === 'w' ? 'b' : 'w'; // you play the other side from the one who moves first
     hintBox.textContent = ''; why.textContent = ''; S.phase = 'solve'; threatB.hidden = true;
     const t = data.themes[S.p.theme];
-    title.textContent = `${t.name}${SHORT[S.p.theme] ? ' (' + SHORT[S.p.theme] + ')' : ''} · rated ${S.p.rating}`;
+    title.textContent = S.hooks ? `${t.name} · rated ${S.p.rating}` : `${t.name}${SHORT[S.p.theme] ? ' (' + SHORT[S.p.theme] + ')' : ''} · rated ${S.p.rating}`;
     msg.textContent = 'Watch their move…';
+    sideTop.replaceChildren(sideChip(S.side), el('span', 'note small', 'The board is turned so your pieces are at the bottom.'));
     prompt.textContent = '';
     draw();
     const my = S.run;
@@ -139,7 +145,7 @@ export async function mountPuzzles(container, opts) {
 
   function enterSolve(note) {
     S.phase = 'solve'; threatB.hidden = true; S.busy = false;
-    prompt.textContent = `${S.side === 'w' ? 'White' : 'Black'} to move. Find the best move${S.p.moves.split(' ').length > 3 ? 's' : ''}.`;
+    prompt.textContent = `Your move. Find the best move${S.p.moves.split(' ').length > 3 ? 's' : ''}.`;
     msg.textContent = (note ? note + ' ' : '') + 'Your move. Do the 3-second check: checks, captures, threats.';
     draw();
   }
@@ -227,6 +233,7 @@ export async function mountPuzzles(container, opts) {
     count.textContent = `${S.list.filter((x) => p[x.id] && p[x.id].ok).length} of ${S.list.length} solved`;
     showWeak();
     draw();
+    if (ok) confetti(bw);
     if (S.hooks) S.hooks.onDone({ ok, tries: S.tries, hints, shown });
   }
 
@@ -268,6 +275,7 @@ export async function mountPuzzles(container, opts) {
       return finish(true, `Checkmate with ${m.san}: that works too. Solved!`);
     }
     S.tries++; S.att.tries++; S.att.wrong.push(cand.san);
+    board.nudge();
     msg.textContent = `${cand.san} is not it. Try again${S.tries >= 2 ? ', or press Hint' : ''}.`;
     draw();
   }

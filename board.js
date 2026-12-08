@@ -21,6 +21,8 @@ export function drawBoard(el, opts) {
       if (opts.selected === name) sq.classList.add('sel');
       if (opts.targets && opts.targets.includes(name)) sq.classList.add('tgt');
       if (opts.hint && opts.hint.includes(name)) sq.classList.add('hint');
+      if (opts.check === name) sq.classList.add('chk');
+      if (opts.anim && opts.anim.to === name) sq.classList.add('landed');
       const p = bd[7 - r][f];
       if (p) {
         const span = document.createElement('span');

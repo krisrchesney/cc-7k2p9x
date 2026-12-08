@@ -1,6 +1,7 @@
 // The game layer: points (XP), levels, a daily streak, a daily goal and badges for practice in the Traps, Finish,
 // Midgame and puzzle trainers. Everything is kept in this browser only and is part of the profile backup.
 import { THEMES, getTheme, setTheme, onTheme } from './themes.js';
+import { sfx, soundOn, setSound } from './fx.js';
 const KEY = 'chesscoach.quest';
 const GOAL = 5; // successful things to do per day
 const TITLES = ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'];
@@ -88,6 +89,7 @@ export function award(rec) {
   unlocked.forEach((b) => { q.badges[b.id] = day; });
   save(q);
   toast(msgs.concat(parts).join(' · '));
+  sfx.win();
   if (after > before) setTimeout(() => toast(`⬆️ Level ${after}: ${titleOf(after)}!`, 'big'), 900);
   unlocked.forEach((b, i) => setTimeout(() => toast(`${b.icon} Badge: ${b.name}`, 'big'), 1700 + i * 900));
   listeners.forEach((f) => f());
@@ -147,7 +149,9 @@ export function mountQuest(host) {
     const pick = document.createElement('select'); pick.className = 'q-theme'; pick.setAttribute('aria-label', 'Look and feel');
     for (const t of THEMES) { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; if (t.id === getTheme()) o.selected = true; pick.appendChild(o); }
     pick.onchange = () => setTheme(pick.value);
-    chips.append(c1, c2, c3, pick);
+    const snd = document.createElement('button'); snd.type = 'button'; snd.className = 'q-chip q-btn'; snd.textContent = soundOn() ? '🔊 Sound' : '🔇 Sound off'; snd.title = 'Turn game sounds on or off';
+    snd.onclick = () => { setSound(!soundOn()); if (soundOn()) sfx.move(); draw(); };
+    chips.append(c1, c2, c3, snd, pick);
     main.append(top, bar, chips);
     host.append(badge, main);
     const panel = document.createElement('div'); panel.className = 'q-badges'; panel.hidden = true;
