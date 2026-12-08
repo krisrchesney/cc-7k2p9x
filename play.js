@@ -1,6 +1,7 @@
 import { Chess } from './vendor/chess.js';
 import { Engine, swingOf, pickSafeHint } from './engine.js?v=4';
-import { drawBoard } from './board.js';
+import { drawBoard, moveTiming, animatingFor } from './board.js';
+import { sfx, celebrate } from './fx.js';
 import { loadBook, pickBookMove } from './book.js';
 import { classify, cpOf, LABEL_TEXT } from './feedback.js';
 import { loadOpenings, lookup, bookMoves, baseNames } from './openings.js';
@@ -344,7 +345,7 @@ async function botMove() {
   const m = S.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
   S.labels[S.game.history().length - 1] = null;
   S.last = { from: m.from, to: m.to };
-  S.anim = animOf(m);
+  S.anim = { ...animOf(m), opp: true }; // the bot's move: shown slowly, with an arrow, so it is easy to follow
   S.log.event('move', { by: 'bot', ply: S.game.history().length, san: m.san });
   saveResume();
   const factsForReply = S.facts, replyDone = S.replyDone;
@@ -1037,6 +1038,7 @@ function endGame(msg, result = 'ended') {
   setStatus(msg + ' Press Review to go through your game, or Take back to continue.');
   $('review-play').hidden = false;
   render();
+  if (result === 'win') { setTimeout(() => { celebrate(); sfx.win(); }, 1000); }
 }
 
 // ---------- play clock (just a gentle cue; there is no time limit) ----------
@@ -1069,10 +1071,16 @@ function render() {
     const loser = S.game.turn();
     for (const row of S.game.board()) for (const p of row) if (p && p.type === 'k' && p.color === loser) fallen = p.square;
   }
-  drawBoard($('play-board'), {
+  const wait = anim ? 0 : animatingFor($('play-board')); // a redraw now would cut a move animation short
+  if (wait > 0) { clearTimeout(S.redrawT); S.redrawT = setTimeout(render, wait + 20); }
+  else drawBoard($('play-board'), {
     fen: S.game.fen(), flipped: S.flipped, last: S.last,
     selected: S.selected, targets: S.targets, hint: hintSq, onSquare, anim, fallen,
   });
+  if (anim) { // the sound that goes with the move, timed to when the piece lands
+    const t = moveTiming(anim), snd = S.game.isCheckmate() ? sfx.mate : S.game.inCheck() ? sfx.check : (anim.captured || anim.ep) ? sfx.capture : sfx.move;
+    if (anim.opp) setTimeout(snd, t.delay + t.dur * 0.85); else snd();
+  }
   const e = S.ended;
   $('end-banner').hidden = !(e && !e.dismissed);
   if (e) { $('end-title').textContent = e.title; $('end-sub').textContent = e.sub; $('end-stats').textContent = e.stats; $('end-lessons').textContent = e.lessons || ''; }

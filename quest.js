@@ -1,7 +1,7 @@
 // The game layer: points (XP), levels, a daily streak, a daily goal and badges for practice in the Traps, Finish,
 // Midgame and puzzle trainers. Everything is kept in this browser only and is part of the profile backup.
 import { onTheme } from './themes.js';
-import { sfx } from './fx.js';
+import { sfx, celebrate } from './fx.js';
 const KEY = 'chesscoach.quest';
 const GOAL = 5; // successful things to do per day
 const TITLES = ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'];
@@ -90,6 +90,7 @@ export function award(rec) {
   save(q);
   toast(msgs.concat(parts).join(' · '));
   sfx.win();
+  if (after > before || unlocked.length) setTimeout(celebrate, 700);
   if (after > before) setTimeout(() => toast(`⬆️ Level ${after}: ${titleOf(after)}!`, 'big'), 900);
   unlocked.forEach((b, i) => setTimeout(() => toast(`${b.icon} Badge: ${b.name}`, 'big'), 1700 + i * 900));
   listeners.forEach((f) => f());
@@ -107,6 +108,7 @@ export function trackDone(id, title) {
   unlocked.forEach((b) => { q.badges[b.id] = day; });
   save(q);
   toast(`🏆 Track clear: ${title} +30 XP`, 'big');
+  celebrate();
   const after = levelOf(q.xp);
   if (after > before) setTimeout(() => toast(`⬆️ Level ${after}: ${titleOf(after)}!`, 'big'), 900);
   unlocked.forEach((b, i) => setTimeout(() => toast(`${b.icon} Badge: ${b.name}`, 'big'), 1700 + i * 900));

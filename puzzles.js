@@ -274,10 +274,53 @@ export async function mountPuzzles(container, opts) {
       S.last = { from: m.from, to: m.to };
       return finish(true, `Checkmate with ${m.san}: that works too. Solved!`);
     }
+    // Not the puzzle's move. If the engine says it is just as good (or, for free pieces, still safely wins material), accept it.
+    if (opts.getEngine && want) {
+      S.busy = true; msg.textContent = 'Checking your move…';
+      const my = S.run, fen = S.game.fen();
+      checkAlternative(fen, from, to, promo, want).then((good) => {
+        if (my !== S.run) return;
+        if (good) {
+          let bestSan = want;
+          try { bestSan = new Chess(fen).move({ from: want.slice(0, 2), to: want.slice(2, 4), promotion: want[4] }).san; } catch { /* uci */ }
+          const m = S.game.move({ from, to, promotion: promo });
+          S.last = { from: m.from, to: m.to };
+          draw(m);
+          const same = good === 'same';
+          return finish(true, `${m.san} works too${same ? ', about as good as the puzzle move' : ': it is safe and wins material'}${m.san === bestSan ? '' : `. ${bestSan} was the best, and ${same ? 'also fine' : 'wins even more'}`}.`);
+        }
+        S.busy = false; wrongMove(cand);
+      });
+      return;
+    }
+    wrongMove(cand);
+  }
+
+  function wrongMove(cand) {
     S.tries++; S.att.tries++; S.att.wrong.push(cand.san);
     board.nudge();
     msg.textContent = `${cand.san} is not it. Try again${S.tries >= 2 ? ', or press Hint' : ''}.`;
     draw();
+  }
+
+  // Ask the engine whether another move is also good. Returns 'same' (nearly as good), 'safe' (a free-piece capture that
+  // still wins material) or false. Scores are in pawns from the mover's side; mates count as 100.
+  async function checkAlternative(fen, from, to, promo, want) {
+    try {
+      const lines = await opts.getEngine().analyseMulti(fen, 12, 10);
+      if (!lines || !lines.length) return false;
+      const sign = new Chess(fen).turn() === 'w' ? 1 : -1;
+      const sc = (l) => sign * (l.mate !== null && l.mate !== undefined ? (l.mate > 0 ? 100 : -100) : (l.cp ?? 0) / 100);
+      const cap = (v) => Math.max(-10, Math.min(10, v));
+      const top = lines[0];
+      const hit = lines.find((l) => l.best && l.best.slice(0, 4) === from + to);
+      if (!hit) return false;
+      const gap = cap(sc(top)) - cap(sc(hit));
+      if (gap <= 1.0 && cap(sc(hit)) > -1) return 'same';
+      const g = new Chess(fen); const m = g.move({ from, to, promotion: promo });
+      if (S.p.theme === 'hangingPiece' && m && m.captured && gap <= 6 && cap(sc(hit)) >= 1) return 'safe';
+    } catch { /* engine trouble: treat as a wrong move */ }
+    return false;
   }
 
   threatB.onclick = () => { if (S.phase === 'threat' && !S.busy) resolveThreat(false); };
