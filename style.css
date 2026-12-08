@@ -806,3 +806,10 @@ header .pill + .hdr-actions { margin-left: 0; }
 .mode-seg button + button { border-left: 1px solid var(--line); }
 .mode-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .as-row { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- "show the answer" is small, set apart, and asks first ---------- */
+.giveup { margin-top: 18px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.show-ans { font-size: .78rem; color: var(--muted); text-decoration: underline; background: none; border: 0; padding: 4px 0; min-height: 0; }
+.giveup-ask { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); border: 1px solid var(--danger); border-radius: var(--radius-sm); padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.giveup-ask p { flex: 1 0 100%; margin: 0 0 4px; font-weight: 600; }
+.giveup-ask button.danger { background: var(--danger); color: #fff; border-color: transparent; }

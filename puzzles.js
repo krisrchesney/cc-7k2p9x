@@ -82,14 +82,20 @@ export async function mountPuzzles(container, opts) {
   const area = el('div', 'lesson-area puzzle-area');
   const bw = el('div', 'board-wrap'); const bd = el('div', 'board'); bd.setAttribute('aria-label', 'Chess board'); bw.appendChild(bd);
   const ctl = el('div', 'controls');
-  const hintB = el('button', '', '💡 Hint'); const showB = el('button', '', 'Show answer'); const skipB = el('button', '', 'Skip'); const threatB = el('button', '', "I don't see a threat");
+  const hintB = el('button', '', '💡 Hint'); const showB = el('button', 'linkbtn show-ans', 'Give up and show the answer'); const skipB = el('button', '', 'Skip'); const threatB = el('button', '', "I don't see a threat");
   for (const b of [hintB, showB, skipB, threatB]) b.type = 'button';
   threatB.hidden = true;
-  ctl.append(threatB, hintB, showB, skipB);
+  ctl.append(threatB, hintB, skipB);
+  // Showing the answer plays every remaining move and ends the puzzle, so it is small, set apart, and asks first.
+  const giveUp = el('div', 'giveup'); const sure = el('div', 'giveup-ask'); sure.hidden = true;
+  const sureYes = el('button', 'danger', 'Yes, show the whole answer'); const sureNo = el('button', '', 'No, keep trying');
+  sureYes.type = 'button'; sureNo.type = 'button';
+  sure.append(el('p', '', 'This plays every move of the solution for you and ends the puzzle.'), sureYes, sureNo);
+  giveUp.append(showB, sure);
   if (opts.player) skipB.hidden = true;
   const panel = el('div', 'panel');
   const title = el('div', 'status'); const prompt = el('div', 'book'); const msg = el('div', 'feedback'); const hintBox = el('div', 'hintbox'); const why = el('div', 'explain');
-  panel.append(title, prompt, msg, hintBox, why);
+  panel.append(title, prompt, msg, hintBox, why, giveUp);
   area.append(bw, ctl, panel);
   wrap.appendChild(area);
   container.appendChild(wrap);
@@ -124,6 +130,7 @@ export async function mountPuzzles(container, opts) {
     S.game = new Chess(S.p.fen); S.idx = 0; S.tries = 0; S.hintLevel = 0; S.hintSq = null; S.done = false; S.busy = true; S.last = null;
     S.side = S.game.turn() === 'w' ? 'b' : 'w'; // you play the other side from the one who moves first
     hintBox.textContent = ''; why.textContent = ''; S.phase = 'solve'; threatB.hidden = true;
+    giveUp.hidden = false; sure.hidden = true; showB.hidden = false;
     const t = data.themes[S.p.theme];
     title.textContent = S.hooks ? `${t.name} · rated ${S.p.rating}` : `${t.name}${SHORT[S.p.theme] ? ' (' + SHORT[S.p.theme] + ')' : ''} · rated ${S.p.rating}`;
     msg.textContent = 'Watch their move…';
@@ -223,7 +230,7 @@ export async function mountPuzzles(container, opts) {
   }
 
   function finish(ok, note) {
-    S.done = true; S.busy = false;
+    S.done = true; S.busy = false; giveUp.hidden = true;
     const hints = S.att ? S.att.hints : 0, shown = !!(S.att && S.att.shown);
     saveOne(S.p.id, { ok, tries: S.tries });
     endAttempt(S.att, ok ? 'solved' : (S.att && S.att.shown ? 'shown' : 'failed'), { firstTry: ok && !S.tries });
@@ -336,7 +343,10 @@ export async function mountPuzzles(container, opts) {
     else { let san = want; try { san = new Chess(S.game.fen()).move({ from: want.slice(0, 2), to: want.slice(2, 4), promotion: want[4] }).san; } catch { /* uci */ } hintBox.textContent = `Hint 3: play ${san}.`; }
     draw();
   };
-  showB.onclick = () => {
+  showB.onclick = () => { if (S.done || S.busy || !S.p) return; sure.hidden = false; showB.hidden = true; };
+  sureNo.onclick = () => { sure.hidden = true; showB.hidden = false; };
+  sureYes.onclick = () => {
+    sure.hidden = true; showB.hidden = false;
     if (S.done || S.busy || !S.p) return;
     if (S.phase === 'threat') { resolveThreat(false); return; }
     if (S.att) S.att.shown = true;

@@ -2,7 +2,7 @@
 // internet (installed to the home screen or just reopened in the browser). While online it stays network first, so
 // updates show up; if the network is slow or gone it uses the saved copy.
 // When you add or rename a file, add it to FILES and change CACHE (tools/check_precache.py checks the list).
-const CACHE = 'chess-coach-v31';
+const CACHE = 'chess-coach-v32';
 const FILES = [
   './', 'index.html', 'style.css', 'gate.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'alternatives.js', 'app.js', 'ask.js', 'board.js', 'book.js', 'calm.js', 'coach.js', 'drill.js', 'engine.js', 'explain.js',
