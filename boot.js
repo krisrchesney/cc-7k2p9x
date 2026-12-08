@@ -3,5 +3,7 @@
 import './store.js';
 import { ensurePlayer } from './player.js';
 
+// The opening index does not depend on who is playing: build it while they type their name.
+import('./openings.js').then((m) => m.loadOpenings()).catch(() => {});
 await ensurePlayer();
 await import('./app.js');

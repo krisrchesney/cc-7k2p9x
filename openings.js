@@ -7,8 +7,16 @@ export const keyOf = (fen) => fen.split(' ').slice(0, 3).join(' ');
 
 let DB = null;
 
-export async function loadOpenings() {
-  if (DB) return DB;
+let loading = null;
+// Building the opening index replays thousands of lines, so it runs in slices that let the page respond in between,
+// and only once however many places ask for it.
+export function loadOpenings() {
+  if (DB) return Promise.resolve(DB);
+  if (!loading) loading = buildOpenings();
+  return loading;
+}
+
+async function buildOpenings() {
   const list = [];
   for (const l of ['a', 'b', 'c', 'd', 'e']) {
     const text = await (await fetch(`data/${l}.txt`)).text();
@@ -23,7 +31,9 @@ export async function loadOpenings() {
   const byPosition = new Map(); // key -> opening that ENDS at this position
   const next = new Map();       // key -> Map(san -> Set(opening names that continue with it))
   const ok = [];
+  let n = 0;
   for (const o of list) {
+    if (++n % 25 === 0) await new Promise((r) => setTimeout(r, 0)); // let clicks and typing through
     const g = new Chess();
     try {
       for (let i = 0; i < o.sans.length; i++) {
