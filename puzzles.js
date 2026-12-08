@@ -5,6 +5,7 @@ import { Chess } from './vendor/chess.js';
 import { LessonBoard, animOf } from './lessonboard.js';
 import { startAttempt, endAttempt } from './trainlog.js';
 import { confetti } from './fx.js';
+import { explainPuzzle, explainWrong } from './pexplain.js';
 
 const KEY = 'chesscoach.puzzles';
 let DATA = null;
@@ -129,6 +130,7 @@ export async function mountPuzzles(container, opts) {
     S.att = startAttempt('puzzle:' + container.id, S.p.id, { theme: S.p.theme, rating: S.p.rating });
     S.game = new Chess(S.p.fen); S.idx = 0; S.tries = 0; S.hintLevel = 0; S.hintSq = null; S.done = false; S.busy = true; S.last = null;
     S.side = S.game.turn() === 'w' ? 'b' : 'w'; // you play the other side from the one who moves first
+    S.exp = explainPuzzle(S.p);
     hintBox.textContent = ''; why.textContent = ''; S.phase = 'solve'; threatB.hidden = true;
     giveUp.hidden = false; sure.hidden = true; showB.hidden = false;
     const t = data.themes[S.p.theme];
@@ -152,7 +154,7 @@ export async function mountPuzzles(container, opts) {
 
   function enterSolve(note) {
     S.phase = 'solve'; threatB.hidden = true; S.busy = false;
-    prompt.textContent = `Your move. Find the best move${S.p.moves.split(' ').length > 3 ? 's' : ''}.`;
+    prompt.textContent = ((S.exp && S.exp.look) || 'Find the best move.') + (S.p.moves.split(' ').length > 3 ? ' There is more than one move to find.' : '');
     msg.textContent = (note ? note + ' ' : '') + 'Your move. Do the 3-second check: checks, captures, threats.';
     draw();
   }
@@ -235,7 +237,11 @@ export async function mountPuzzles(container, opts) {
     saveOne(S.p.id, { ok, tries: S.tries });
     endAttempt(S.att, ok ? 'solved' : (S.att && S.att.shown ? 'shown' : 'failed'), { firstTry: ok && !S.tries });
     msg.textContent = note;
-    why.textContent = (ok ? '' : 'The idea: ') + TIPS[S.p.theme];
+    why.replaceChildren();
+    const ex = S.exp || { why: '', line: '' };
+    if (ex.why) why.appendChild(el('p', 'why-line', (ok ? 'Why it works: ' : 'Why: ') + ex.why));
+    if (ex.line && !ok) why.appendChild(el('p', 'why-line', 'The line: ' + ex.line));
+    if (!ex.why) why.appendChild(el('p', 'why-line', (ok ? '' : 'The idea: ') + TIPS[S.p.theme]));
     const p = prog();
     count.textContent = `${S.list.filter((x) => p[x.id] && p[x.id].ok).length} of ${S.list.length} solved`;
     showWeak();
@@ -306,7 +312,8 @@ export async function mountPuzzles(container, opts) {
   function wrongMove(cand) {
     S.tries++; S.att.tries++; S.att.wrong.push(cand.san);
     board.nudge();
-    msg.textContent = `${cand.san} is not it. Try again${S.tries >= 2 ? ', or press Hint' : ''}.`;
+    const reason = explainWrong(S.game.fen(), cand.from + cand.to + (cand.promotion || ''));
+    msg.textContent = `${cand.san} is not it.${reason ? ' ' + reason : ''} Try again${S.tries >= 2 ? ', or press Hint' : ''}.`;
     draw();
   }
 

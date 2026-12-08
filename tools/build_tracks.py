@@ -5,6 +5,7 @@ ratings that climb from easy (about 850) to very hard (about 2100). Run from the
     py -3 tools/build_tracks.py
 """
 import json
+import chess
 
 PUZ = json.load(open('data/puzzles.json', encoding='utf-8'))['puzzles']
 LEVEL_NOTES = [
@@ -16,6 +17,17 @@ LEVEL_NOTES = [
     'Boss level! The same idea, well hidden.',
 ]
 FRACS = [0, .14, .32, .52, .74, .94]
+
+
+MIDTHEMES = {'hangingPiece', 'defensiveMove', 'fork', 'pin', 'skewer', 'trappedPiece', 'discoveredAttack', 'sacrifice'}
+
+
+def first_piece(p):
+    """The piece type the solver moves first (a king move is a dull way to learn a tactic)."""
+    b = chess.Board(p['fen'])
+    ms = p['moves'].split()
+    b.push_uci(ms[0])
+    return b.piece_at(chess.parse_square(ms[1][:2])).piece_type
 
 
 def solver_moves(p):
@@ -31,14 +43,22 @@ MIN_MOVES = [1, 1, 2, 2, 2, 2]   # how many moves the solver should have to find
 MAX_MOVES = [2, 2, 3, 4, 5, 6]   # ... and at most: early levels must be short
 
 
+PIECE_CAP = [9, 12, 15, 19, 23, 27]  # a clean early level has few pieces on the board; later ones may be busier
+
+
 def pick(theme, targets, min_moves=None, max_moves=None):
-    """For each target rating, the unused puzzle of the theme nearest to it (shorter ones are skipped for later levels)."""
-    pool = [p for p in PUZ if p['theme'] == theme]
+    """For each target rating, the unused puzzle of the theme nearest to it. Only clean puzzles (one clear idea, popular,
+    not crowded) are used when there are enough of them; busy boards are penalized on the early levels."""
+    allp = [p for p in PUZ if p['theme'] == theme]
+    pool = [p for p in allp if p.get('c')]
+    if len(pool) < len(targets) * 3:
+        pool = allp
     out, used = [], set()
     for i, t in enumerate(targets):
         mm = (min_moves or [1] * len(targets))[i]
         mx = (max_moves or [99] * len(targets))[i]
-        best = min((p for p in pool if p['id'] not in used), key=lambda p: abs(p['rating'] - t) + (0 if solver_moves(p) >= mm else 150) + (0 if solver_moves(p) <= mx else 250))
+        cap = PIECE_CAP[min(i * 6 // len(targets), 5)]
+        best = min((p for p in pool if p['id'] not in used), key=lambda p: abs(p['rating'] - t) + (0 if solver_moves(p) >= mm else 150) + (0 if solver_moves(p) <= mx else 250) + 35 * max(0, p.get("n", 20) - cap) + (110 * (solver_moves(p) - 1) if i < 2 and len(targets) == 6 else 0) + (25 * max(0, 10 - p.get('n', 20)) + (140 if first_piece(p) == chess.KING else 0) if theme in MIDTHEMES else 0))
         used.add(best['id'])
         out.append(best)
     return sorted(out, key=lambda p: p['rating'])
@@ -92,4 +112,4 @@ for t in fin:
 json.dump({'mid': mid, 'finish': fin}, open('data/tracks.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 byid = {p['id']: p for p in PUZ}
 for t in mid + fin:
-    print(t['title'], [(byid[l['id']]['rating'], solver_moves(byid[l['id']])) for l in t['levels']])
+    print(t['title'], [(byid[l['id']]['rating'], solver_moves(byid[l['id']]), byid[l['id']].get('n')) for l in t['levels']])
