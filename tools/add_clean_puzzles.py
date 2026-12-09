@@ -36,7 +36,7 @@ EXTRA = {  # tags a theme may also carry and still be "one idea"
 }
 MIDTHEMES = {'hangingPiece', 'defensiveMove', 'fork', 'pin', 'skewer', 'trappedPiece', 'discoveredAttack', 'sacrifice'}
 BANDS = [(0, 1000), (1000, 1250), (1250, 1500), (1500, 1800), (1800, 2100), (2100, 3000)]
-KEEP = 45
+KEEP = 60
 
 pool = {t: {b: [] for b in BANDS} for t in THEMES}
 dctx = zstandard.ZstdDecompressor()
@@ -52,7 +52,7 @@ with open(SRC, 'rb') as fh:
                 rating, dev, pop, plays = int(rating), int(dev), int(pop), int(plays)
             except Exception:
                 continue
-            if dev > 85 or pop < 88 or plays < 800:
+            if dev > 80 or pop < 90 or plays < 1500:
                 continue
             tags = set(ths.split())
             for t in THEMES:

@@ -15,7 +15,11 @@ ACCEPT = {
     'hangingPiece': {'free'}, 'defensiveMove': {'threat'}, 'fork': {'fork'}, 'pin': {'pin'}, 'skewer': {'skewer'},
     'trappedPiece': {'trap'}, 'discoveredAttack': {'disc'}, 'sacrifice': {'sac'}, 'backRankMate': {'finalmate', 'mate2'},
     'smotheredMate': {'finalmate'}, 'promotion': {'promo', 'promoline'}, 'mateIn1': {'finalmate'}, 'mateIn2': {'mate2'},
-    'mateIn3': {'mate2'}, 'queenEndgame': ALL, 'rookEndgame': ALL, 'pawnEndgame': ALL,
+    'mateIn3': {'mate2'},
+    # endings: only where the explanation can say something specific (not a bare "quiet move" or a plain queen trade)
+    'queenEndgame': {'fork', 'skewer', 'pin', 'promo', 'promoline', 'free', 'disc'},
+    'rookEndgame': {'fork', 'skewer', 'pin', 'promo', 'promoline', 'free', 'disc', 'threat'},
+    'pawnEndgame': {'promoline', 'threat'},
 }
 BANDS = [(0, 1000), (1000, 1250), (1250, 1500), (1500, 1800), (1800, 2100), (2100, 3000)]
 KEEP = 14

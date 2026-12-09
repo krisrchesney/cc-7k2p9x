@@ -56,6 +56,8 @@ function forkText(g, m) {
   const mover = { type: m.promotion || m.piece };
   const targets = attackedBy(g, m.to, m.color).filter((p) => p.type === 'k' || VAL[p.type] > VAL[mover.type] || (VAL[p.type] >= 3 && !g.attackers(p.square, other(m.color)).length) || (p.type !== 'p' && !g.attackers(p.square, other(m.color)).length));
   if (targets.length < 2) return null;
+  // not a fork if they can simply take the forking piece (a trade is not a fork)
+  if (g.attackers(m.to, other(m.color)).some((sq) => VAL[g.get(sq).type] <= VAL[mover.type])) return null;
   const king = targets.find((p) => p.type === 'k');
   const names = list(targets.map((p) => 'their ' + desc(p)));
   if (king) return `Your ${nm(mover.type)} on ${m.to} attacks ${names} at once. The king is in check, so they must deal with that, and then you take the other piece.`;
@@ -66,6 +68,7 @@ function forkText(g, m) {
 function lineText(g, m, wantPin) {
   const t = m.promotion || m.piece;
   if (!DIRS[t]) return null;
+  if (g.attackers(m.to, other(m.color)).some((sq) => VAL[g.get(sq).type] <= VAL[t])) return null; // they can just take it: a trade, not a pin or skewer
   const [x0, y0] = sqXY(m.to);
   for (const [dx, dy] of DIRS[t]) {
     let x = x0 + dx, y = y0 + dy, front = null;
@@ -75,7 +78,7 @@ function lineText(g, m, wantPin) {
         if (!front) { if (p.color === m.color) break; front = p; } else {
           if (p.color === m.color) break;
           const pin = VAL[p.type] > VAL[front.type];
-          if (wantPin && pin) return `Your ${nm(t)} on ${m.to} pins their ${desc(front)} to their ${desc(p)}. ${p.type === 'k' ? `The ${nm(front.type)} cannot legally move, because that would leave its king in check.` : `If the ${nm(front.type)} moves, you take the ${nm(p.type)}.`}`;
+          if (wantPin && pin) return `Your ${nm(t)} on ${m.to} pins their ${desc(front)} to their ${desc(p)}. ${p.type === 'k' ? `The ${nm(front.type)} is pinned: it cannot step off that line, because that would leave its king in check.` : `If the ${nm(front.type)} moves, you take the ${nm(p.type)}.`}`;
           if (!wantPin && !pin && VAL[front.type] > VAL[p.type]) return `Your ${nm(t)} on ${m.to} attacks their ${desc(front)}${front.type === 'k' ? ', which is check' : ''}. It has to move, and then you take their ${desc(p)} behind it.`;
           break;
         }
