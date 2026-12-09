@@ -240,7 +240,8 @@ export async function mountPuzzles(container, opts) {
     why.replaceChildren();
     const ex = S.exp || { why: '', line: '' };
     if (ex.why) why.appendChild(el('p', 'why-line', (ok ? 'Why it works: ' : 'Why: ') + ex.why));
-    if (ex.line && !ok) why.appendChild(el('p', 'why-line', 'The line: ' + ex.line));
+    if (ex.story) why.appendChild(el('p', 'why-line', 'The whole line: ' + ex.story.charAt(0).toUpperCase() + ex.story.slice(1) + (S.p.rating >= 1500 ? ` This puzzle is rated ${S.p.rating} because of the whole line, not the first move.` : '')));
+    else if (ex.line && !ok) why.appendChild(el('p', 'why-line', 'The line: ' + ex.line));
     if (!ex.why) why.appendChild(el('p', 'why-line', (ok ? '' : 'The idea: ') + TIPS[S.p.theme]));
     const p = prog();
     count.textContent = `${S.list.filter((x) => p[x.id] && p[x.id].ok).length} of ${S.list.length} solved`;
@@ -313,8 +314,25 @@ export async function mountPuzzles(container, opts) {
     S.tries++; S.att.tries++; S.att.wrong.push(cand.san);
     board.nudge();
     const reason = explainWrong(S.game.fen(), cand.from + cand.to + (cand.promotion || ''));
-    msg.textContent = `${cand.san} is not it.${reason ? ' ' + reason : ''} Try again${S.tries >= 2 ? ', or press Hint' : ''}.`;
+    const base = `${cand.san} is not it.${reason ? ' ' + reason : ''}`;
+    const tail = ` Try again${S.tries >= 2 ? ', or press Hint' : ''}.`;
+    msg.textContent = base + tail;
     draw();
+    // if the engine is around, show what they would do about it
+    if (opts.getEngine && opts.getEngine()) {
+      const my = S.run, tried = S.tries, g = new Chess(S.game.fen());
+      let after = null;
+      try { g.move({ from: cand.from, to: cand.to, promotion: cand.promotion }); after = g.fen(); } catch { /* skip */ }
+      if (after) opts.getEngine().analyse(after, 10).then((r) => {
+        if (my !== S.run || S.done || tried !== S.tries || !r || !r.best) return;
+        let reply = r.best;
+        try { reply = new Chess(after).move({ from: r.best.slice(0, 2), to: r.best.slice(2, 4), promotion: r.best[4] }).san; } catch { /* uci */ }
+        const side = new Chess(S.game.fen()).turn();
+        const mine = (side === 'w' ? 1 : -1) * (r.mate !== null && r.mate !== undefined ? (r.mate > 0 ? 100 : -100) : (r.cp ?? 0) / 100);
+        const swing = mine < -2 ? ' and you are losing' : mine < -0.5 ? ' and you are worse' : '';
+        msg.textContent = `${base} They would answer ${reply}${swing}.` + tail;
+      }).catch(() => {});
+    }
   }
 
   // Ask the engine whether another move is also good. Returns 'same' (nearly as good), 'safe' (a free-piece capture that

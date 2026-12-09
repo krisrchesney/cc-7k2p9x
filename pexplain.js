@@ -193,7 +193,7 @@ function tablebaseText(tb) {
 
 // The explanation of the whole puzzle, from the solution line. p: { fen, moves, theme }
 export function explainPuzzle(p) {
-  const out = { look: LOOK[p.theme] || 'Find the best move.', why: '', line: '', kind: 'generic' };
+  const out = { look: LOOK[p.theme] || 'Find the best move.', why: '', line: '', story: '', kind: 'generic' };
   try {
     const ms = p.moves.split(' ');
     const g0 = new Chess(p.fen);
@@ -206,6 +206,25 @@ export function explainPuzzle(p) {
     const gl = new Chess(start); const san = [];
     for (const u of ms.slice(1)) san.push(gl.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san);
     out.line = san.join(', ');
+    // the whole line told move by move, so the hidden idea behind a long puzzle is visible
+    {
+      const gs = new Chess(start); const bits = [];
+      ms.slice(1).forEach((u, i) => {
+        const mine = i % 2 === 0;
+        const mv = gs.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+        let note = '';
+        if (gs.isCheckmate()) note = ', checkmate';
+        else if (mv.promotion) note = `, promoting to a ${nm(mv.promotion)}`;
+        else if (mv.captured) note = `, taking ${mine ? 'their' : 'your'} ${nm(mv.captured)}`;
+        else if (gs.inCheck()) note = ', giving check';
+        else {
+          const hit = attackedBy(gs, mv.to, mv.color).filter((q) => q.type !== 'k' && (VAL[q.type] > VAL[mv.piece] || (VAL[q.type] >= 3 && !gs.attackers(q.square, other(mv.color)).length))).sort((x, y) => VAL[y.type] - VAL[x.type])[0];
+          if (hit) note = `, attacking ${mine ? 'their' : 'your'} ${nm(hit.type)}`;
+        }
+        bits.push(`${mine ? 'you play' : 'they play'} ${mv.san}${note}`);
+      });
+      out.story = bits.length > 2 ? bits.join('; ') + '.' : '';
+    }
     const net = material(gl, me) - material(g0, me) - (material(gl, other(me)) - material(g0, other(me)));
     let key = null;
     const order = {
