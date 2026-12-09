@@ -4,7 +4,7 @@
 // It works by redirecting the app's own localStorage keys: with a player chosen, "chesscoach.tracks" is read and written
 // as "chesscoach.u.<name>.tracks". Look and feel (theme, light/dark, sound) stays the same for the whole device.
 // This module has no imports and must run before anything else touches localStorage.
-const PER = ['settings', 'finish', 'games', 'drills', 'midgame', 'prefs', 'resume', 'puzzles', 'quest', 'tracks', 'train', 'traps', 'strategy'];
+const PER = ['settings', 'finish', 'games', 'drills', 'midgame', 'prefs', 'resume', 'puzzles', 'quest', 'tracks', 'train', 'traps'];
 const P = 'chesscoach.';
 const NS = 'chesscoach.u.';
 const PROFILES = 'chesscoach.profiles'; // JSON list of display names

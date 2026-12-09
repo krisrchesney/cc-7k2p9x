@@ -49,8 +49,7 @@
    ],
    "strategy": [
     "openfile",
-    "outpost",
-    "badbishop"
+    "outpost"
    ]
   },
   {
@@ -67,7 +66,7 @@
     "defensiveMove"
    ],
    "strategy": [
-    "kingsafe"
+    "castle"
    ]
   },
   {
@@ -82,9 +81,6 @@
    ],
    "practice": [
     "defensiveMove"
-   ],
-   "strategy": [
-    "trade"
    ]
   },
   {
@@ -101,9 +97,6 @@
     "fork",
     "discoveredAttack",
     "trappedPiece"
-   ],
-   "strategy": [
-    "trade"
    ]
   },
   {
@@ -117,8 +110,7 @@
     "When there is nothing to attack, improve a piece, or make your king safe."
    ],
    "strategy": [
-    "isolated",
-    "doubled",
+    "weakpawn",
     "passed"
    ]
   },
@@ -131,9 +123,6 @@
     "When you are behind, avoid trades. Look for ways to keep pieces on.",
     "Trade your bad piece (blocked by its own pawns) for their good one.",
     "Before you take, count what happens after the recapture. The side that ends up with the last capture wins the exchange."
-   ],
-   "strategy": [
-    "trade"
    ]
   },
   {
@@ -189,6 +178,328 @@
    "fen": "1rbqk1nr/pp1n4/4pppp/1Bp5/3PP1N1/2P2Q2/P1P3PP/R1B2RK1 w k - 2 13",
    "prompt": "White to move. You can take on f6 with check. Before you do, ask what the trade gives Black.",
    "why": "Nxf6+ trades off your strongest attacking knight and lets Black's pieces breathe: the lead fell by about 3 pawns. Qg3, Ne5 or Bf4 keep the pressure on. Ask before every trade: who does this help?"
+  },
+  {
+   "id": "s-castle1",
+   "idea": "castle",
+   "title": "Get your king safe 1",
+   "fen": "r2qr3/pbn2pkp/3p1np1/1ppP4/4P3/PPNB1N1P/3Q1PP1/R3K2R w KQ - 1 16",
+   "prompt": "White to move. Your king is still in the middle. What is the move?",
+   "hint1": "Hint 1: your king is in the middle with queens on. One move fixes that and develops a rook.",
+   "why": "O-O gets the king out of the middle and brings a rook toward the center in one move. With queens still on, a king in the middle is a target, so castling early is almost always right."
+  },
+  {
+   "id": "s-castle2",
+   "idea": "castle",
+   "title": "Get your king safe 2",
+   "fen": "r1bqk2r/ppp1npbp/2np2p1/3N2B1/3PP3/3B1N2/PP3PPP/2RQK2R b Kkq - 5 10",
+   "prompt": "Black to move. Your king is still in the middle. What is the move?",
+   "hint1": "Hint 1: your king is in the middle with queens on. One move fixes that and develops a rook.",
+   "why": "O-O gets the king out of the middle and brings a rook toward the center in one move. With queens still on, a king in the middle is a target, so castling early is almost always right."
+  },
+  {
+   "id": "s-castle3",
+   "idea": "castle",
+   "title": "Get your king safe 3",
+   "fen": "r1bqk2r/1p2npp1/4p2p/PN2P2P/2p5/7R/1BP2PP1/R2QK3 b Qkq - 1 15",
+   "prompt": "Black to move. Your king is still in the middle. What is the move?",
+   "hint1": "Hint 1: your king is in the middle with queens on. One move fixes that and develops a rook.",
+   "why": "O-O gets the king out of the middle and brings a rook toward the center in one move. With queens still on, a king in the middle is a target, so castling early is almost always right."
+  },
+  {
+   "id": "s-castle4",
+   "idea": "castle",
+   "title": "Get your king safe 4",
+   "fen": "r1b1k2r/pp1nq1pp/2p5/2P1pp2/2NPp3/P3P3/1P3PPP/R2QKB1R b KQkq - 1 12",
+   "prompt": "Black to move. Your king is still in the middle. What is the move?",
+   "hint1": "Hint 1: your king is in the middle with queens on. One move fixes that and develops a rook.",
+   "why": "O-O gets the king out of the middle and brings a rook toward the center in one move. With queens still on, a king in the middle is a target, so castling early is almost always right."
+  },
+  {
+   "id": "s-castle5",
+   "idea": "castle",
+   "title": "Get your king safe 5",
+   "fen": "r3kb1r/ppp1q1pp/2n2n2/4p3/4N1b1/2PB1N2/PP2QPPP/R1B2RK1 b kq - 2 10",
+   "prompt": "Black to move. Your king is still in the middle. What is the move?",
+   "hint1": "Hint 1: your king is in the middle with queens on. One move fixes that and develops a rook.",
+   "why": "O-O-O gets the king out of the middle and brings a rook toward the center in one move. With queens still on, a king in the middle is a target, so castling early is almost always right."
+  },
+  {
+   "id": "s-castle6",
+   "idea": "castle",
+   "title": "Get your king safe 6",
+   "fen": "r3kbnr/p1p3pp/2p2p2/5b1q/3Pp1N1/2N5/PPP2PPP/R1BQR1K1 b kq - 5 10",
+   "prompt": "Black to move. Your king is still in the middle. What is the move?",
+   "hint1": "Hint 1: your king is in the middle with queens on. One move fixes that and develops a rook.",
+   "why": "O-O-O gets the king out of the middle and brings a rook toward the center in one move. With queens still on, a king in the middle is a target, so castling early is almost always right."
+  },
+  {
+   "id": "s-openfile1",
+   "idea": "openfile",
+   "title": "Rook to the open file 1",
+   "fen": "r1br2k1/5ppp/pbp5/8/5P2/P3p1N1/1PP3PP/R1B2R1K w - - 0 19",
+   "prompt": "White to move. There is a file where a rook has no pawn in its way. Where should a rook go?",
+   "hint1": "Hint 1: look down the files for one with no pawn of yours on it. A rook belongs there.",
+   "why": "Re1 puts the rook on the half-open e-file: you have no pawn there, so the rook points straight at their pawn on that file."
+  },
+  {
+   "id": "s-openfile2",
+   "idea": "openfile",
+   "title": "Rook to the open file 2",
+   "fen": "r1bqk2r/p3bppp/5n2/1PpP4/2n5/2N2N2/1P3PPP/R1BQ1RK1 w kq - 2 12",
+   "prompt": "White to move. There is a file where a rook has no pawn in its way. Where should a rook go?",
+   "hint1": "Hint 1: look down the files for one with no pawn of yours on it. A rook belongs there.",
+   "why": "Re1 puts the rook on the open e-file: no pawns are in its way, so it attacks along the whole board and can reach their back rows."
+  },
+  {
+   "id": "s-openfile3",
+   "idea": "openfile",
+   "title": "Rook to the open file 3",
+   "fen": "r1b1r1k1/pp3ppp/8/2P1qn2/3p4/P2Q2N1/1P2PPPP/2R1KB1R w K - 0 15",
+   "prompt": "White to move. There is a file where a rook has no pawn in its way. Where should a rook go?",
+   "hint1": "Hint 1: look down the files for one with no pawn of yours on it. A rook belongs there.",
+   "why": "Rd1 puts the rook on the half-open d-file: you have no pawn there, so the rook points straight at their pawn on that file."
+  },
+  {
+   "id": "s-openfile4",
+   "idea": "openfile",
+   "title": "Rook to the open file 4",
+   "fen": "r2qkb1r/pp1b1p1p/2n1p3/2p1P3/P1B1Q2p/2N2P2/1P4PP/R1B2RK1 w kq - 0 15",
+   "prompt": "White to move. There is a file where a rook has no pawn in its way. Where should a rook go?",
+   "hint1": "Hint 1: look down the files for one with no pawn of yours on it. A rook belongs there.",
+   "why": "Rd1 puts the rook on the open d-file: no pawns are in its way, so it attacks along the whole board and can reach their back rows."
+  },
+  {
+   "id": "s-openfile5",
+   "idea": "openfile",
+   "title": "Rook to the open file 5",
+   "fen": "1k1r1r2/p2q2b1/Pp1pb2p/4pn1Q/1P6/6PN/3B1RBP/R5K1 w - - 3 23",
+   "prompt": "White to move. There is a file where a rook has no pawn in its way. Where should a rook go?",
+   "hint1": "Hint 1: look down the files for one with no pawn of yours on it. A rook belongs there.",
+   "why": "Raf1 puts the rook on the open f-file: no pawns are in its way, so it attacks along the whole board and can reach their back rows."
+  },
+  {
+   "id": "s-openfile6",
+   "idea": "openfile",
+   "title": "Rook to the open file 6",
+   "fen": "r3kb1r/1b1p1ppp/p1n5/3p4/P7/2B2N2/1P2BPPP/R4RK1 w kq - 0 16",
+   "prompt": "White to move. There is a file where a rook has no pawn in its way. Where should a rook go?",
+   "hint1": "Hint 1: look down the files for one with no pawn of yours on it. A rook belongs there.",
+   "why": "Rfe1 puts the rook on the open e-file: no pawns are in its way, so it attacks along the whole board and can reach their back rows."
+  },
+  {
+   "id": "s-outpost1",
+   "idea": "outpost",
+   "title": "Knight to the outpost 1",
+   "fen": "r2qr1k1/pb1p1pp1/1pnBp2p/1Nn5/2P5/2P2PP1/P1Q1P2P/3RKB1R b K - 2 14",
+   "prompt": "Black to move. A knight is looking for a home. Find a square that your pawn protects and no enemy pawn can attack.",
+   "hint1": "Hint 1: find a square one of your pawns protects, in their half of the board, that no enemy pawn can ever reach.",
+   "why": "Na5 puts the knight on a5, an outpost: one of your pawns protects the square and no enemy pawn can ever attack it, so the knight cannot be chased away and it hits squares deep in their position."
+  },
+  {
+   "id": "s-outpost2",
+   "idea": "outpost",
+   "title": "Knight to the outpost 2",
+   "fen": "2kr1b1r/ppp5/2n1bnpp/8/2NPpB2/2N5/PPP2PPP/2KR1B1R w - - 2 13",
+   "prompt": "White to move. A knight is looking for a home. Find a square that your pawn protects and no enemy pawn can attack.",
+   "hint1": "Hint 1: find a square one of your pawns protects, in their half of the board, that no enemy pawn can ever reach.",
+   "why": "Ne5 puts the knight on e5, an outpost: one of your pawns protects the square and no enemy pawn can ever attack it, so the knight cannot be chased away and it hits squares deep in their position."
+  },
+  {
+   "id": "s-outpost3",
+   "idea": "outpost",
+   "title": "Knight to the outpost 3",
+   "fen": "2r1k2r/4np2/2p1pbp1/R3p2p/B7/4BP1P/PP3P2/3R2K1 b - - 0 20",
+   "prompt": "Black to move. A knight is looking for a home. Find a square that your pawn protects and no enemy pawn can attack.",
+   "hint1": "Hint 1: find a square one of your pawns protects, in their half of the board, that no enemy pawn can ever reach.",
+   "why": "Nd5 puts the knight on d5, an outpost: one of your pawns protects the square and no enemy pawn can ever attack it, so the knight cannot be chased away and it hits squares deep in their position."
+  },
+  {
+   "id": "s-outpost4",
+   "idea": "outpost",
+   "title": "Knight to the outpost 4",
+   "fen": "rn3rk1/pb1pqpb1/1p5p/1NppP1p1/2P5/3B1NP1/PP3PP1/R2QK2R w KQ - 0 14",
+   "prompt": "White to move. A knight is looking for a home. Find a square that your pawn protects and no enemy pawn can attack.",
+   "hint1": "Hint 1: find a square one of your pawns protects, in their half of the board, that no enemy pawn can ever reach.",
+   "why": "Nd6 puts the knight on d6, an outpost: one of your pawns protects the square and no enemy pawn can ever attack it, so the knight cannot be chased away and it hits squares deep in their position."
+  },
+  {
+   "id": "s-outpost5",
+   "idea": "outpost",
+   "title": "Knight to the outpost 5",
+   "fen": "rnb2r1k/ppp1q2p/7Q/1N1P1p2/2BP2pP/6n1/PPP2R2/R5K1 b - - 3 17",
+   "prompt": "Black to move. A knight is looking for a home. Find a square that your pawn protects and no enemy pawn can attack.",
+   "hint1": "Hint 1: find a square one of your pawns protects, in their half of the board, that no enemy pawn can ever reach.",
+   "why": "Ne4 puts the knight on e4, an outpost: one of your pawns protects the square and no enemy pawn can ever attack it, so the knight cannot be chased away and it hits squares deep in their position."
+  },
+  {
+   "id": "s-outpost6",
+   "idea": "outpost",
+   "title": "Knight to the outpost 6",
+   "fen": "3rr1k1/pp1q2pp/2n1pb1n/2p5/2P2P2/2NP1N1P/PP1BQ1P1/R4R1K w - - 1 16",
+   "prompt": "White to move. A knight is looking for a home. Find a square that your pawn protects and no enemy pawn can attack.",
+   "hint1": "Hint 1: find a square one of your pawns protects, in their half of the board, that no enemy pawn can ever reach.",
+   "why": "Ne4 puts the knight on e4, an outpost: one of your pawns protects the square and no enemy pawn can ever attack it, so the knight cannot be chased away and it hits squares deep in their position."
+  },
+  {
+   "id": "s-passed1",
+   "idea": "passed",
+   "title": "Push the passed pawn 1",
+   "fen": "r1br2k1/5ppp/pbp5/8/5P2/P3p1N1/1PP3PP/R1B1R2K b - - 1 19",
+   "prompt": "Black to move. You have a passed pawn. What does it want to do?",
+   "hint1": "Hint 1: you have a pawn that no enemy pawn can stop. Push it.",
+   "why": "e2 pushes the passed pawn: no enemy pawn can stop it, so every step forces their pieces to deal with it. Passed pawns are strongest when they are pushed with support."
+  },
+  {
+   "id": "s-passed2",
+   "idea": "passed",
+   "title": "Push the passed pawn 2",
+   "fen": "r1bq1rk1/ppb2ppp/2n5/2PpP3/8/P1Q2N2/1P2BPPP/R1B2RK1 b - - 0 13",
+   "prompt": "Black to move. You have a passed pawn. What does it want to do?",
+   "hint1": "Hint 1: you have a pawn that no enemy pawn can stop. Push it.",
+   "why": "d4 pushes the passed pawn: no enemy pawn can stop it, so every step forces their pieces to deal with it. Passed pawns are strongest when they are pushed with support."
+  },
+  {
+   "id": "s-passed3",
+   "idea": "passed",
+   "title": "Push the passed pawn 3",
+   "fen": "1rb2knr/p3q2p/2Q5/3BPp2/1p6/8/PPP3PP/4RR1K w - - 0 21",
+   "prompt": "White to move. You have a passed pawn. What does it want to do?",
+   "hint1": "Hint 1: you have a pawn that no enemy pawn can stop. Push it.",
+   "why": "e6 pushes the passed pawn: no enemy pawn can stop it, so every step forces their pieces to deal with it. Passed pawns are strongest when they are pushed with support."
+  },
+  {
+   "id": "s-passed4",
+   "idea": "passed",
+   "title": "Push the passed pawn 4",
+   "fen": "2k2b1r/1r3ppp/2p2n2/4R3/P5b1/2N2N2/1PP3PP/R1BK4 w - - 1 17",
+   "prompt": "White to move. You have a passed pawn. What does it want to do?",
+   "hint1": "Hint 1: you have a pawn that no enemy pawn can stop. Push it.",
+   "why": "a5 pushes the passed pawn: no enemy pawn can stop it, so every step forces their pieces to deal with it. Passed pawns are strongest when they are pushed with support."
+  },
+  {
+   "id": "s-passed5",
+   "idea": "passed",
+   "title": "Push the passed pawn 5",
+   "fen": "r1bqkb1r/pp3ppp/2n5/3pP3/8/2N2N2/PP3PPP/R1BQK2R b KQkq - 0 11",
+   "prompt": "Black to move. You have a passed pawn. What does it want to do?",
+   "hint1": "Hint 1: you have a pawn that no enemy pawn can stop. Push it.",
+   "why": "d4 pushes the passed pawn: no enemy pawn can stop it, so every step forces their pieces to deal with it. Passed pawns are strongest when they are pushed with support."
+  },
+  {
+   "id": "s-passed6",
+   "idea": "passed",
+   "title": "Push the passed pawn 6",
+   "fen": "r3k2r/ppqb1n2/5pp1/2pPp2p/2P1P2P/Q1N5/P3BPP1/1R2K2R w Kq - 0 19",
+   "prompt": "White to move. You have a passed pawn. What does it want to do?",
+   "hint1": "Hint 1: you have a pawn that no enemy pawn can stop. Push it.",
+   "why": "d6 pushes the passed pawn: no enemy pawn can stop it, so every step forces their pieces to deal with it. Passed pawns are strongest when they are pushed with support."
+  },
+  {
+   "id": "s-weakpawn1",
+   "idea": "weakpawn",
+   "title": "Go after the weak pawn 1",
+   "fen": "rnb1k2r/ppppnp2/6qp/4P1p1/4Pp1P/2N5/PPP1B1P1/R1BQ1K1R b kq - 0 11",
+   "prompt": "Black to move. They have a weak pawn with no pawn to protect it. Find the move that goes after it.",
+   "hint1": "Hint 1: find the pawn with no friendly pawn on a neighboring file, then bring a piece to attack it.",
+   "why": "Qg7 attacks the isolated pawn on e5. It has no friendly pawn on a neighboring file, so no pawn can ever defend it: their pieces have to, and that ties them down."
+  },
+  {
+   "id": "s-weakpawn2",
+   "idea": "weakpawn",
+   "title": "Go after the weak pawn 2",
+   "fen": "r1bbr3/2p2qkp/p1P2p2/5p2/8/2N2Q1P/PPP2PP1/3R1RK1 w - - 3 22",
+   "prompt": "White to move. They have a weak pawn with no pawn to protect it. Find the move that goes after it.",
+   "hint1": "Hint 1: find the pawn with no friendly pawn on a neighboring file, then bring a piece to attack it.",
+   "why": "Rd7 attacks the isolated pawn on c7. It has no friendly pawn on a neighboring file, so no pawn can ever defend it: their pieces have to, and that ties them down."
+  },
+  {
+   "id": "s-weakpawn3",
+   "idea": "weakpawn",
+   "title": "Go after the weak pawn 3",
+   "fen": "7r/p2k1ppp/1bnp4/3b4/3P4/5N2/P2N1PPP/R1R3K1 w - - 2 19",
+   "prompt": "White to move. They have a weak pawn with no pawn to protect it. Find the move that goes after it.",
+   "hint1": "Hint 1: find the pawn with no friendly pawn on a neighboring file, then bring a piece to attack it.",
+   "why": "Nc4 attacks the isolated pawn on d6. It has no friendly pawn on a neighboring file, so no pawn can ever defend it: their pieces have to, and that ties them down."
+  },
+  {
+   "id": "s-weakpawn4",
+   "idea": "weakpawn",
+   "title": "Go after the weak pawn 4",
+   "fen": "r2qk2r/p1pn1ppp/2p1p3/2Pp1b2/3P4/2N1PN2/PP3PPP/R2QK2R w KQkq - 0 11",
+   "prompt": "White to move. They have a weak pawn with no pawn to protect it. Find the move that goes after it.",
+   "hint1": "Hint 1: find the pawn with no friendly pawn on a neighboring file, then bring a piece to attack it.",
+   "why": "Qa4 attacks the isolated pawn on a7. It has no friendly pawn on a neighboring file, so no pawn can ever defend it: their pieces have to, and that ties them down."
+  },
+  {
+   "id": "s-weakpawn5",
+   "idea": "weakpawn",
+   "title": "Go after the weak pawn 5",
+   "fen": "r1b1k2r/ppp2pp1/1nn5/4pPPp/4P3/P1PBBN2/2P4P/R3K2R b KQkq - 0 15",
+   "prompt": "Black to move. They have a weak pawn with no pawn to protect it. Find the move that goes after it.",
+   "hint1": "Hint 1: find the pawn with no friendly pawn on a neighboring file, then bring a piece to attack it.",
+   "why": "Na4 attacks the isolated pawn on c3. It has no friendly pawn on a neighboring file, so no pawn can ever defend it: their pieces have to, and that ties them down."
+  },
+  {
+   "id": "s-weakpawn6",
+   "idea": "weakpawn",
+   "title": "Go after the weak pawn 6",
+   "fen": "3qk2r/p2p2pp/4p3/2p2p2/2P5/P1N1PQP1/1r3P1P/R3K2R b Qk - 1 19",
+   "prompt": "Black to move. They have a weak pawn with no pawn to protect it. Find the move that goes after it.",
+   "hint1": "Hint 1: find the pawn with no friendly pawn on a neighboring file, then bring a piece to attack it.",
+   "why": "Qa5 attacks the isolated pawn on a3. It has no friendly pawn on a neighboring file, so no pawn can ever defend it: their pieces have to, and that ties them down."
+  }
+ ],
+ "strategy": [
+  {
+   "id": "castle",
+   "title": "Get your king safe",
+   "icon": "🏰",
+   "teach": [
+    "A king in the middle can be attacked from every side. Castle early, then keep the pawns in front of it still.",
+    "Castling also brings a rook toward the center.",
+    "If their king is the one in the middle while yours is safe, attack it."
+   ]
+  },
+  {
+   "id": "openfile",
+   "title": "Take the open file",
+   "icon": "🛣️",
+   "teach": [
+    "An open file has no pawns on it. A rook there attacks along the whole board.",
+    "A half-open file (only the enemy has a pawn on it) is also good: your rook points at that pawn.",
+    "Take the file before they do."
+   ]
+  },
+  {
+   "id": "outpost",
+   "title": "Knight outposts",
+   "icon": "🐴",
+   "teach": [
+    "An outpost is a square in the other half of the board that your pawn protects and no enemy pawn can attack.",
+    "A knight there cannot be chased away, and it attacks squares deep in their position.",
+    "Look for squares beside your advanced pawns."
+   ]
+  },
+  {
+   "id": "passed",
+   "title": "Passed pawns",
+   "icon": "🏃",
+   "teach": [
+    "A passed pawn has no enemy pawn in front of it or on the files beside it. Only pieces can stop it.",
+    "Protect it, push it when it is safe, and put a rook behind it.",
+    "Their pieces have to stay in front of it, which ties them down."
+   ]
+  },
+  {
+   "id": "weakpawn",
+   "title": "Attack weak pawns",
+   "icon": "🎯",
+   "teach": [
+    "An isolated pawn has no friendly pawn on a neighboring file, so no pawn can protect it.",
+    "Pieces have to guard it, which ties them down. Attack it, and add attackers.",
+    "Look for weak pawns in their camp before you look for anything else quiet."
+   ]
   }
  ]
 }

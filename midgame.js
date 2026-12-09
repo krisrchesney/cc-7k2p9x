@@ -6,7 +6,6 @@ import { LessonBoard, animOf } from './lessonboard.js';
 import { cpOf } from './feedback.js';
 import { mountPuzzles } from './puzzles.js';
 import { startAttempt, endAttempt } from './trainlog.js';
-import { mountStrategy } from './strategy.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'chesscoach.midgame';
@@ -15,14 +14,14 @@ const TRACK_TITLES = { hangingPiece: 'Free pieces', defensiveMove: 'Defend!', fo
 let DATA = { lessons: [], drills: [] };
 let getEngine = () => null;
 let board = null;
-let STRAT = null;
-const STRAT_TITLES = { passed: 'Passed pawns', isolated: 'Isolated pawns', doubled: 'Doubled pawns', openfile: 'Open files', outpost: 'Knight outposts', badbishop: 'Good and bad bishops', kingsafe: 'King safety', trade: 'Trading pieces' };
+
 const S = { att: null, drill: null, game: null, side: 'w', busy: false, done: false, tries: 0, hintLevel: 0, hintSq: null, best: null, run: 0 };
 
 function loadProg() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }
 function saveProg(id, tries) {
   try { const p = loadProg(); if (!p[id] || tries < p[id]) p[id] = tries; localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* optional */ }
   renderDrills();
+  renderStrategy();
 }
 
 export async function initMidgame(opts = {}) {
@@ -30,9 +29,9 @@ export async function initMidgame(opts = {}) {
   try { DATA = await (await fetch('data/midgame.json')).json(); } catch { /* lists stay empty */ }
   board = new LessonBoard($('mid-board'), onMove);
   mountQuest($('mid-quest'));
-  mountStrategy($('mid-strategy')).then((api) => { STRAT = api; });
   renderLessons();
   renderDrills();
+  renderStrategy();
   mountPuzzles($('mid-threats'), { themes: ['defensiveMove', 'equality'], threatFirst: true, title: 'Spot the threat, then answer it', intro: 'Most middlegame blunders are not hanging pieces: they miss what the opponent is about to do. Here you first say what they threaten, then find the move that deals with it.', getEngine });
   mountPuzzles($('mid-puzzles'), { groups: ['mid'], title: 'Tactics from real games', intro: 'Puzzles that came out of real games played on Lichess. Pick a theme, or mix them. The first move is the opponent\'s; then it is your turn.', getEngine });
   $('mid-hint').onclick = hint;
@@ -57,8 +56,9 @@ function renderLessons() {
     if (l.strategy) { // a lesson leads into the quiz on its idea
       const srow = document.createElement('div'); srow.className = 'row';
       for (const id of l.strategy) {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'primary'; b.textContent = 'Quiz: ' + (STRAT_TITLES[id] || id);
-        b.onclick = () => { const tab = document.querySelector('#midgame-tab .subtabs button[data-sub="strategy"]'); if (tab) tab.click(); if (STRAT) STRAT.open(id); };
+        const topic = (DATA.strategy || []).find((x) => x.id === id); if (!topic) continue;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'primary'; b.textContent = 'Challenges: ' + topic.title;
+        b.onclick = () => { const tab = document.querySelector('#midgame-tab .subtabs button[data-sub="strategy"]'); if (tab) tab.click(); const sec = document.getElementById('strat-' + id); if (sec) sec.scrollIntoView({ block: 'start' }); };
         srow.appendChild(b);
       }
       det.appendChild(srow);
@@ -95,7 +95,7 @@ function renderDrills() {
   if (!box) return;
   box.innerHTML = '';
   const prog = loadProg();
-  for (const d of DATA.drills) {
+  for (const d of DATA.drills.filter((x) => !x.idea)) {
     const t = prog[d.id];
     const stars = !t ? 0 : t === 1 ? 3 : t === 2 ? 2 : 1;
     box.appendChild(gameCard({
@@ -103,6 +103,30 @@ function renderDrills() {
       note: t ? (t === 1 ? 'first try' : `${t} tries`) : 'from a real game',
       button: stars ? 'Play again' : 'Play', onGo: () => open(d.id),
     }));
+  }
+}
+
+// Strategy: a short lesson for each idea, then challenges where the best move is that idea.
+function renderStrategy() {
+  const box = $('mid-strategy');
+  if (!box) return;
+  box.replaceChildren();
+  const prog = loadProg();
+  for (const topic of DATA.strategy || []) {
+    const sec = document.createElement('section'); sec.className = 'strat-topic'; sec.id = 'strat-' + topic.id;
+    const h = document.createElement('h3'); h.textContent = `${topic.icon} ${topic.title}`;
+    const idea = document.createElement('div'); idea.className = 'track-idea';
+    const ul = document.createElement('ul'); ul.className = 'track-guide';
+    for (const s of topic.teach) { const li = document.createElement('li'); li.textContent = s; ul.appendChild(li); }
+    idea.appendChild(ul);
+    const grid = document.createElement('div'); grid.className = 'rep-grid';
+    for (const d of DATA.drills.filter((x) => x.idea === topic.id)) {
+      const t = prog[d.id];
+      const stars = !t ? 0 : t === 1 ? 3 : t === 2 ? 2 : 1;
+      grid.appendChild(gameCard({ icon: topic.icon, title: d.title, blurb: d.prompt, stars, note: t ? (t === 1 ? 'first try' : `${t} tries`) : 'challenge', button: stars ? 'Play again' : 'Play', onGo: () => open(d.id) }));
+    }
+    sec.append(h, idea, grid);
+    box.appendChild(sec);
   }
 }
 
@@ -116,7 +140,7 @@ function open(id) {
   $('mid-area').hidden = false;
   $('mid-title').textContent = d.title;
   $('mid-prompt').textContent = d.prompt;
-  $('mid-msg').textContent = 'Do the 3-second check: checks, captures, threats. Then click the piece you want to move and its square.';
+  $('mid-msg').textContent = d.idea ? 'Think about the idea of this lesson. Then click the piece you want to move, and its square.' : 'Do the 3-second check: checks, captures, threats. Then click the piece you want to move and its square.';
   $('mid-hintbox').textContent = '';
   $('mid-why').textContent = '';
   $('mid-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -184,7 +208,7 @@ function solved(cand, topSan, note) {
 async function hint() {
   if (S.done || S.busy || !S.drill) return;
   if (S.att) S.att.hints++;
-  if (S.hintLevel === 0) { S.hintLevel = 1; $('mid-hintbox').textContent = 'Hint 1: list their loose pieces, then your checks, then your captures. One of them is the answer.'; return; }
+  if (S.hintLevel === 0) { S.hintLevel = 1; $('mid-hintbox').textContent = S.drill.hint1 || 'Hint 1: list their loose pieces, then your checks, then your captures. One of them is the answer.'; return; }
   const eng = getEngine();
   if (!eng) return;
   const my = S.run;
