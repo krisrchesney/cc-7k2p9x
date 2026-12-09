@@ -134,7 +134,8 @@ export async function mountPuzzles(container, opts) {
     hintBox.textContent = ''; why.textContent = ''; S.phase = 'solve'; threatB.hidden = true;
     giveUp.hidden = false; sure.hidden = true; showB.hidden = false;
     const t = data.themes[S.p.theme];
-    title.textContent = S.hooks ? `${t.name} · rated ${S.p.rating}` : `${t.name}${SHORT[S.p.theme] ? ' (' + SHORT[S.p.theme] + ')' : ''} · rated ${S.p.rating}`;
+    title.textContent = S.hooks ? `${t.name} · Lichess puzzle rating ${S.p.rating}` : `${t.name}${SHORT[S.p.theme] ? ' (' + SHORT[S.p.theme] + ')' : ''} · Lichess puzzle rating ${S.p.rating}`;
+    title.title = 'How hard this puzzle was for other players on Lichess (a puzzle rating, not a chess rating). The rating covers finding the whole line.';
     msg.textContent = 'Watch their move…';
     sideTop.replaceChildren(sideChip(S.side), el('span', 'note small', 'The board is turned so your pieces are at the bottom.'));
     prompt.textContent = '';
@@ -240,7 +241,7 @@ export async function mountPuzzles(container, opts) {
     why.replaceChildren();
     const ex = S.exp || { why: '', line: '' };
     if (ex.why) why.appendChild(el('p', 'why-line', (ok ? 'Why it works: ' : 'Why: ') + ex.why));
-    if (ex.story) why.appendChild(el('p', 'why-line', 'The whole line: ' + ex.story.charAt(0).toUpperCase() + ex.story.slice(1) + (S.p.rating >= 1500 ? ` This puzzle is rated ${S.p.rating} because of the whole line, not the first move.` : '')));
+    if (ex.story) why.appendChild(el('p', 'why-line', 'The whole line: ' + ex.story.charAt(0).toUpperCase() + ex.story.slice(1) + (S.p.rating >= 1500 ? ` Its Lichess puzzle rating is ${S.p.rating} because of the whole line, not the first move.` : '')));
     else if (ex.line && !ok) why.appendChild(el('p', 'why-line', 'The line: ' + ex.line));
     if (!ex.why) why.appendChild(el('p', 'why-line', (ok ? '' : 'The idea: ') + TIPS[S.p.theme]));
     const p = prog();
