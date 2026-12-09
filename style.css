@@ -821,3 +821,11 @@ header .pill + .hdr-actions { margin-left: 0; }
 
 .track-guide { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .track-guide li { line-height: 1.4; }
+
+.strat-dots { display: flex; gap: 6px; margin: 14px 0 8px; }
+.strat-dot { width: 26px; height: 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
+.strat-dot.done { background: var(--accent); border-color: var(--accent); }
+.strat-dot.cur { background: var(--accent-soft); border-color: var(--accent); }
+.strat-opts { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.strat-opts button { flex: 1 1 140px; padding: 12px; font-weight: 700; }
+.strat-area .sq.hint { box-shadow: inset 0 0 0 3px var(--accent); }

@@ -46,6 +46,11 @@
     "Rooks belong on open files. Knights like squares near the center that a pawn cannot chase away. Bishops like long open diagonals.",
     "Do not move the same piece again and again. Bring a new one into the game.",
     "A piece that reaches many squares is worth more than one hemmed in by its own pawns."
+   ],
+   "strategy": [
+    "openfile",
+    "outpost",
+    "badbishop"
    ]
   },
   {
@@ -60,6 +65,9 @@
    ],
    "practice": [
     "defensiveMove"
+   ],
+   "strategy": [
+    "kingsafe"
    ]
   },
   {
@@ -74,6 +82,9 @@
    ],
    "practice": [
     "defensiveMove"
+   ],
+   "strategy": [
+    "trade"
    ]
   },
   {
@@ -90,6 +101,9 @@
     "fork",
     "discoveredAttack",
     "trappedPiece"
+   ],
+   "strategy": [
+    "trade"
    ]
   },
   {
@@ -101,6 +115,11 @@
     "Each move ask: what is their plan? If you are not sure, find their last move's purpose.",
     "Weak pawns (isolated, doubled, backward) and weak squares are targets. Put pieces on them.",
     "When there is nothing to attack, improve a piece, or make your king safe."
+   ],
+   "strategy": [
+    "isolated",
+    "doubled",
+    "passed"
    ]
   },
   {
@@ -112,6 +131,9 @@
     "When you are behind, avoid trades. Look for ways to keep pieces on.",
     "Trade your bad piece (blocked by its own pawns) for their good one.",
     "Before you take, count what happens after the recapture. The side that ends up with the last capture wins the exchange."
+   ],
+   "strategy": [
+    "trade"
    ]
   },
   {

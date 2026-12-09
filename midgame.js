@@ -6,6 +6,7 @@ import { LessonBoard, animOf } from './lessonboard.js';
 import { cpOf } from './feedback.js';
 import { mountPuzzles } from './puzzles.js';
 import { startAttempt, endAttempt } from './trainlog.js';
+import { mountStrategy } from './strategy.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'chesscoach.midgame';
@@ -14,6 +15,8 @@ const TRACK_TITLES = { hangingPiece: 'Free pieces', defensiveMove: 'Defend!', fo
 let DATA = { lessons: [], drills: [] };
 let getEngine = () => null;
 let board = null;
+let STRAT = null;
+const STRAT_TITLES = { passed: 'Passed pawns', isolated: 'Isolated pawns', doubled: 'Doubled pawns', openfile: 'Open files', outpost: 'Knight outposts', badbishop: 'Good and bad bishops', kingsafe: 'King safety', trade: 'Trading pieces' };
 const S = { att: null, drill: null, game: null, side: 'w', busy: false, done: false, tries: 0, hintLevel: 0, hintSq: null, best: null, run: 0 };
 
 function loadProg() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } }
@@ -27,6 +30,7 @@ export async function initMidgame(opts = {}) {
   try { DATA = await (await fetch('data/midgame.json')).json(); } catch { /* lists stay empty */ }
   board = new LessonBoard($('mid-board'), onMove);
   mountQuest($('mid-quest'));
+  mountStrategy($('mid-strategy')).then((api) => { STRAT = api; });
   renderLessons();
   renderDrills();
   mountPuzzles($('mid-threats'), { themes: ['defensiveMove', 'equality'], threatFirst: true, title: 'Spot the threat, then answer it', intro: 'Most middlegame blunders are not hanging pieces: they miss what the opponent is about to do. Here you first say what they threaten, then find the move that deals with it.', getEngine });
@@ -50,6 +54,15 @@ function renderLessons() {
     const ul = document.createElement('ul');
     for (const p of l.points) { const li = document.createElement('li'); li.textContent = p; ul.appendChild(li); }
     det.append(sum, ul);
+    if (l.strategy) { // a lesson leads into the quiz on its idea
+      const srow = document.createElement('div'); srow.className = 'row';
+      for (const id of l.strategy) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'primary'; b.textContent = 'Quiz: ' + (STRAT_TITLES[id] || id);
+        b.onclick = () => { const tab = document.querySelector('#midgame-tab .subtabs button[data-sub="strategy"]'); if (tab) tab.click(); if (STRAT) STRAT.open(id); };
+        srow.appendChild(b);
+      }
+      det.appendChild(srow);
+    }
     if (l.practice) { // a lesson leads straight into the track that practices it
       const prow = document.createElement('div'); prow.className = 'row';
       for (const id of l.practice) {
