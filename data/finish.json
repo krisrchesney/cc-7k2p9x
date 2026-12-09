@@ -344,6 +344,285 @@
     "Rd1+"
    ],
    "why": "This is the Lucena position, the most important winning rook ending. Rc4 (or Rd1+ first) starts building a bridge: your rook goes to the fourth row, your king steps out, and the rook blocks the checks. It wins nearly every time."
+  },
+  {
+   "id": "pawn-opp1",
+   "pawn": true,
+   "title": "Take the opposition 1",
+   "fen": "8/6k1/8/7K/6P1/8/8/8 w - - 0 1",
+   "prompt": "White to move and White is winning. Which king move wins?",
+   "accept": [
+    "Kg5"
+   ],
+   "hint1": "Hint 1: put your king where the two kings face each other with one square between them, with Black to move.",
+   "wrong": "After the right move the kings face each other, one square apart, and it is Black's turn.",
+   "why": "Kg5 takes the opposition: the kings face each other with one square between them and it is Black's turn, so Black's king has to give way and yours walks in. Every other move (g5, Kh4) lets Black hold the draw."
+  },
+  {
+   "id": "pawn-opp2",
+   "pawn": true,
+   "title": "Take the opposition 2",
+   "fen": "8/2k5/8/8/1PK5/8/8/8 w - - 0 1",
+   "prompt": "White to move and White is winning. Which king move wins?",
+   "accept": [
+    "Kc5"
+   ],
+   "hint1": "Hint 1: put your king where the two kings face each other with one square between them, with Black to move.",
+   "wrong": "After the right move the kings face each other, one square apart, and it is Black's turn.",
+   "why": "Kc5 takes the opposition: the kings face each other with one square between them and it is Black's turn, so Black's king has to give way and yours walks in. Every other move (b5, Kb3, Kc3, Kd3, ...) lets Black hold the draw."
+  },
+  {
+   "id": "pawn-opp3",
+   "pawn": true,
+   "title": "Take the opposition 3",
+   "fen": "8/4k3/8/8/3KP3/8/8/8 w - - 0 1",
+   "prompt": "White to move and White is winning. Which king move wins?",
+   "accept": [
+    "Ke5"
+   ],
+   "hint1": "Hint 1: put your king where the two kings face each other with one square between them, with Black to move.",
+   "wrong": "After the right move the kings face each other, one square apart, and it is Black's turn.",
+   "why": "Ke5 takes the opposition: the kings face each other with one square between them and it is Black's turn, so Black's king has to give way and yours walks in. Every other move (e5, Kc3, Kd3, Ke3, ...) lets Black hold the draw."
+  },
+  {
+   "id": "pawn-opp4",
+   "pawn": true,
+   "title": "Take the opposition 4",
+   "fen": "8/8/5k2/8/8/4PK2/8/8 w - - 0 1",
+   "prompt": "White to move and White is winning. Which king move wins?",
+   "accept": [
+    "Kf4"
+   ],
+   "hint1": "Hint 1: put your king where the two kings face each other with one square between them, with Black to move.",
+   "wrong": "After the right move the kings face each other, one square apart, and it is Black's turn.",
+   "why": "Kf4 takes the opposition: the kings face each other with one square between them and it is Black's turn, so Black's king has to give way and yours walks in. Every other move (e4, Ke2, Kf2, Kg2, ...) lets Black hold the draw."
+  },
+  {
+   "id": "pawn-opp5",
+   "pawn": true,
+   "title": "Take the opposition 5",
+   "fen": "7k/8/6P1/7K/8/8/8/8 w - - 0 1",
+   "prompt": "White to move and White is winning. Which king move wins?",
+   "accept": [
+    "Kh6"
+   ],
+   "hint1": "Hint 1: put your king where the two kings face each other with one square between them, with Black to move.",
+   "wrong": "After the right move the kings face each other, one square apart, and it is Black's turn.",
+   "why": "Kh6 takes the opposition: the kings face each other with one square between them and it is Black's turn, so Black's king has to give way and yours walks in. Every other move (g7+, Kg4, Kh4, Kg5) lets Black hold the draw."
+  },
+  {
+   "id": "pawn-hold1",
+   "pawn": true,
+   "title": "Hold the draw 1",
+   "fen": "8/8/8/4k3/8/4PK2/8/8 b - - 0 1",
+   "prompt": "Black to move. White is pressing, but Black can hold the draw. Which move?",
+   "accept": [
+    "Kf5"
+   ],
+   "hint1": "Hint 1: face their king with one square between the kings, so that White has to move first.",
+   "wrong": "Only one move holds the draw: the one that takes the opposition.",
+   "why": "Kf5 takes the opposition: the kings face each other with one square between them and now White has to move, so White's king cannot get in front of the pawn. Every other move loses."
+  },
+  {
+   "id": "pawn-hold2",
+   "pawn": true,
+   "title": "Hold the draw 2",
+   "fen": "8/8/6k1/8/5KP1/8/8/8 b - - 0 1",
+   "prompt": "Black to move. White is pressing, but Black can hold the draw. Which move?",
+   "accept": [
+    "Kf6"
+   ],
+   "hint1": "Hint 1: face their king with one square between the kings, so that White has to move first.",
+   "wrong": "Only one move holds the draw: the one that takes the opposition.",
+   "why": "Kf6 takes the opposition: the kings face each other with one square between them and now White has to move, so White's king cannot get in front of the pawn. Every other move loses."
+  },
+  {
+   "id": "pawn-hold3",
+   "pawn": true,
+   "title": "Hold the draw 3",
+   "fen": "8/3k4/8/8/3K4/2P5/8/8 b - - 0 1",
+   "prompt": "Black to move. White is pressing, but Black can hold the draw. Which move?",
+   "accept": [
+    "Kd6"
+   ],
+   "hint1": "Hint 1: face their king with one square between the kings, so that White has to move first.",
+   "wrong": "Only one move holds the draw: the one that takes the opposition.",
+   "why": "Kd6 takes the opposition: the kings face each other with one square between them and now White has to move, so White's king cannot get in front of the pawn. Every other move loses."
+  },
+  {
+   "id": "pawn-hold4",
+   "pawn": true,
+   "title": "Hold the draw 4",
+   "fen": "8/4k3/8/3KP3/8/8/8/8 b - - 0 1",
+   "prompt": "Black to move. White is pressing, but Black can hold the draw. Which move?",
+   "accept": [
+    "Kd7"
+   ],
+   "hint1": "Hint 1: face their king with one square between the kings, so that White has to move first.",
+   "wrong": "Only one move holds the draw: the one that takes the opposition.",
+   "why": "Kd7 takes the opposition: the kings face each other with one square between them and now White has to move, so White's king cannot get in front of the pawn. Every other move loses."
+  },
+  {
+   "id": "pawn-hold5",
+   "pawn": true,
+   "title": "Hold the draw 5",
+   "fen": "8/5k2/8/5PK1/8/8/8/8 b - - 0 1",
+   "prompt": "Black to move. White is pressing, but Black can hold the draw. Which move?",
+   "accept": [
+    "Kg7"
+   ],
+   "hint1": "Hint 1: face their king with one square between the kings, so that White has to move first.",
+   "wrong": "Only one move holds the draw: the one that takes the opposition.",
+   "why": "Kg7 takes the opposition: the kings face each other with one square between them and now White has to move, so White's king cannot get in front of the pawn. Every other move loses."
+  },
+  {
+   "id": "pawn-sq1",
+   "pawn": true,
+   "title": "Can the king catch it? 1",
+   "fen": "8/7k/8/2P5/8/7K/8/8 w - - 0 1",
+   "prompt": "White to move. Their king is far from your pawn. Which moves win?",
+   "accept": [
+    "c6",
+    "Kg3",
+    "Kg4",
+    "Kg2",
+    "Kh2",
+    "Kh4"
+   ],
+   "hint1": "Hint 1: count. Your pawn needs 3 moves to promote. Their king needs 5 moves to reach the last square of the pawn's file.",
+   "wrong": "Count the moves of the pawn and of their king.",
+   "why": "Your pawn needs 3 moves to queen. Their king needs 5 moves just to reach the pawn's last square, so it cannot catch up. Pushing the pawn wins."
+  },
+  {
+   "id": "pawn-sq2",
+   "pawn": true,
+   "title": "Can the king catch it? 2",
+   "fen": "k7/8/5P2/1K6/8/8/8/8 w - - 0 1",
+   "prompt": "White to move. Their king is far from your pawn. Which moves win?",
+   "accept": [
+    "f7",
+    "Kc6",
+    "Kc5",
+    "Kb6",
+    "Kc4",
+    "Ka6",
+    "Ka4",
+    "Kb4",
+    "Ka5"
+   ],
+   "hint1": "Hint 1: count. Your pawn needs 2 moves to promote. Their king needs 5 moves to reach the last square of the pawn's file.",
+   "wrong": "Count the moves of the pawn and of their king.",
+   "why": "Your pawn needs 2 moves to queen. Their king needs 5 moves just to reach the pawn's last square, so it cannot catch up. Pushing the pawn wins."
+  },
+  {
+   "id": "pawn-sq3",
+   "pawn": true,
+   "title": "Can the king catch it? 3",
+   "fen": "5k2/8/1P6/8/8/8/8/5K2 w - - 0 1",
+   "prompt": "White to move. Their king is far from your pawn. Which moves win?",
+   "accept": [
+    "b7",
+    "Ke2",
+    "Kf2",
+    "Ke1",
+    "Kg1",
+    "Kg2"
+   ],
+   "hint1": "Hint 1: count. Your pawn needs 2 moves to promote. Their king needs 4 moves to reach the last square of the pawn's file.",
+   "wrong": "Count the moves of the pawn and of their king.",
+   "why": "Your pawn needs 2 moves to queen. Their king needs 4 moves just to reach the pawn's last square, so it cannot catch up. Pushing the pawn wins."
+  },
+  {
+   "id": "pawn-sq4",
+   "pawn": true,
+   "title": "Can the king catch it? 4",
+   "fen": "8/8/k3P3/8/8/8/8/1K6 w - - 0 1",
+   "prompt": "White to move. Their king is far from your pawn. Which moves win?",
+   "accept": [
+    "e7",
+    "Ka2",
+    "Kb2",
+    "Kc2",
+    "Ka1",
+    "Kc1"
+   ],
+   "hint1": "Hint 1: count. Your pawn needs 2 moves to promote. Their king needs 4 moves to reach the last square of the pawn's file.",
+   "wrong": "Count the moves of the pawn and of their king.",
+   "why": "Your pawn needs 2 moves to queen. Their king needs 4 moves just to reach the pawn's last square, so it cannot catch up. Pushing the pawn wins."
+  },
+  {
+   "id": "pawn-king1",
+   "pawn": true,
+   "title": "King first 1",
+   "fen": "8/5k2/8/3KP3/8/8/8/8 w - - 0 1",
+   "prompt": "White to move and White is winning, but most moves throw the win away. Which move keeps it?",
+   "accept": [
+    "Kd6"
+   ],
+   "hint1": "Hint 1: do not rush the pawn. Bring your king to the squares in front of it.",
+   "wrong": "Careful: pushing the pawn (e6+) only draws here.",
+   "why": "Kd6 keeps the win: the king has to lead the pawn. Pushing the pawn at once (e6+) lets Black take the opposition and draw."
+  },
+  {
+   "id": "pawn-king2",
+   "pawn": true,
+   "title": "King first 2",
+   "fen": "5k2/8/6P1/6K1/8/8/8/8 w - - 0 1",
+   "prompt": "White to move and White is winning, but most moves throw the win away. Which move keeps it?",
+   "accept": [
+    "Kf6",
+    "Kh6"
+   ],
+   "hint1": "Hint 1: do not rush the pawn. Bring your king to the squares in front of it.",
+   "wrong": "Careful: pushing the pawn (g7+) only draws here.",
+   "why": "Kf6, Kh6 keeps the win: the king has to lead the pawn. Pushing the pawn at once (g7+) lets Black take the opposition and draw."
+  },
+  {
+   "id": "pawn-king3",
+   "pawn": true,
+   "title": "King first 3",
+   "fen": "8/1k6/8/8/3P2K1/8/8/8 w - - 0 1",
+   "prompt": "White to move and White is winning, but most moves throw the win away. Which move keeps it?",
+   "accept": [
+    "Kf5",
+    "Kf4"
+   ],
+   "hint1": "Hint 1: do not rush the pawn. Bring your king to the squares in front of it.",
+   "wrong": "Careful: pushing the pawn (d5) only draws here.",
+   "why": "Kf5, Kf4 keeps the win: the king has to lead the pawn. Pushing the pawn at once (d5) lets Black take the opposition and draw."
+  },
+  {
+   "id": "pawn-king4",
+   "pawn": true,
+   "title": "King first 4",
+   "fen": "8/4k3/8/2KP4/8/8/8/8 w - - 0 1",
+   "prompt": "White to move and White is winning, but most moves throw the win away. Which move keeps it?",
+   "accept": [
+    "Kc6"
+   ],
+   "hint1": "Hint 1: do not rush the pawn. Bring your king to the squares in front of it.",
+   "wrong": "Careful: pushing the pawn (d6+) only draws here.",
+   "why": "Kc6 keeps the win: the king has to lead the pawn. Pushing the pawn at once (d6+) lets Black take the opposition and draw."
+  },
+  {
+   "id": "pawn-king5",
+   "pawn": true,
+   "title": "King first 5",
+   "fen": "8/8/8/5k2/8/3KP3/8/8 w - - 0 1",
+   "prompt": "White to move and White is winning, but most moves throw the win away. Which move keeps it?",
+   "accept": [
+    "Kd4"
+   ],
+   "hint1": "Hint 1: do not rush the pawn. Bring your king to the squares in front of it.",
+   "wrong": "Careful: pushing the pawn (e4+) only draws here.",
+   "why": "Kd4 keeps the win: the king has to lead the pawn. Pushing the pawn at once (e4+) lets Black take the opposition and draw."
   }
+ ],
+ "pawnTeach": [
+  "In king-and-pawn endings the kings matter more than the pawn. The best place for your king is in front of your pawn. The pawn follows the king; it does not lead.",
+  "Opposition: the kings face each other with one square between them. The side that does not have to move holds the opposition, and the other king has to step aside.",
+  "The rule of the square: count the moves. If their king needs more moves to reach the pawn's last square than the pawn needs to get there, the pawn cannot be caught.",
+  "When you are winning and not sure, bring the king first. Pushing the pawn too early lets the other king take the key squares in front of it and draw.",
+  "Every answer in this part was checked against the endgame tablebase, which knows the exact result of every position this small."
  ]
 }

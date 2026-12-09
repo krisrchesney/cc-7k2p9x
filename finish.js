@@ -62,7 +62,15 @@ function renderLists() {
   };
   fill('finish-win', 'win', DATA.win);
   fill('finish-save', 'save', DATA.save);
-  fill('finish-find', 'find', DATA.find);
+  fill('finish-find', 'find', DATA.find.filter((x) => !x.pawn));
+  fill('finish-pawn', 'find', DATA.find.filter((x) => x.pawn));
+  const teach = $('finish-pawn-teach');
+  if (teach && DATA.pawnTeach) {
+    teach.replaceChildren();
+    const ul = document.createElement('ul'); ul.className = 'track-guide';
+    for (const t of DATA.pawnTeach) { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }
+    teach.appendChild(ul);
+  }
 }
 
 function open(kind, id) {
@@ -222,7 +230,7 @@ function answerFind(cand) {
   S.att.tries++; S.att.wrong.push(cand.san);
   const g = new Chess(S.game.fen()); g.move(cand.san);
   if (g.isStalemate()) { $('finish-msg').textContent = `${cand.san} is stalemate: a draw. Try again.`; }
-  else $('finish-msg').textContent = `${cand.san} is not the move. Try again, or press Hint.`;
+  else $('finish-msg').textContent = d.pawn ? `${cand.san} is not it. ${d.wrong || ''} Try again, or press Hint.` : `${cand.san} is not the move. Try again, or press Hint.`;
   draw();
 }
 
@@ -237,7 +245,7 @@ async function hint() {
     if (!want) for (const m of g.moves()) { const h = new Chess(S.game.fen()); h.move(m); if (h.isCheckmate()) { want = m; break; } }
     const mv = g.moves({ verbose: true }).find((m) => m.san === want);
     if (!mv) return;
-    if (S.hintLevel === 0) { S.hintLevel = 1; $('finish-hintbox').textContent = 'Hint 1: which of your pieces gives the final blow? Look at where their king can and cannot go.'; }
+    if (S.hintLevel === 0) { S.hintLevel = 1; $('finish-hintbox').textContent = d.hint1 || 'Hint 1: which of your pieces gives the final blow? Look at where their king can and cannot go.'; }
     else { S.hintLevel = 2; S.hintSq = [mv.from, mv.to]; $('finish-hintbox').textContent = `Hint 2: play ${want}.`; draw(); }
     return;
   }
