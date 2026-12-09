@@ -181,6 +181,16 @@ function sacText(pre, g, m) {
   return `This is a sacrifice: your ${nm(mover)} on ${m.to} can be taken${m.captured ? ` (you only win a ${nm(m.captured)} for it)` : ''}. The point is what the sacrifice opens up.`;
 }
 
+// What the endgame tablebase (exact for 7 pieces or fewer) says about the position, if the puzzle was checked against it.
+function tablebaseText(tb) {
+  if (!tb || !tb.ok) return '';
+  if (tb.c === 'win') {
+    const one = tb.good === 1;
+    return ` The endgame tablebase (exact analysis of every position this small) confirms it: this position is won, and ${one ? 'this is the only winning move: every other move gives the win away' : `only ${tb.good} of the ${tb.total} legal moves keep the win`}${tb.dtm ? `. With best play it is checkmate in ${Math.ceil(tb.dtm / 2)} moves` : ''}.`;
+  }
+  return ` The endgame tablebase confirms it: ${tb.good === 1 ? 'this is the only move that holds the draw' : `only ${tb.good} of the ${tb.total} legal moves hold the draw`}, and the others lose.`;
+}
+
 // The explanation of the whole puzzle, from the solution line. p: { fen, moves, theme }
 export function explainPuzzle(p) {
   const out = { look: LOOK[p.theme] || 'Find the best move.', why: '', line: '', kind: 'generic' };
@@ -223,14 +233,22 @@ export function explainPuzzle(p) {
 if (!key) {
       let win = null; const gg = new Chess(start);
       ms.slice(1).forEach((u, i) => { const mv = gg.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); if (!win && i % 2 === 2 - 2 && i > 0 && mv.captured) win = mv; });
-      const lead = g.inCheck() ? `${m.san} gives check, so they have to answer it` : `${m.san} is a quiet move that sets up a threat`;
+      const lead = g.inCheck() ? `${m.san} gives check, so they have to answer it` : p.tb ? `${m.san} is the key move` : `${m.san} is a quiet move that sets up a threat`;
       const ENDS = { pawnEndgame: ' In pawn endings the king usually does the work: it heads for the key square first.', rookEndgame: ' In rook endings, an active rook and a king close to the action matter most.', queenEndgame: ' With queens on, watch for checks and for the pawn that can run.' };
-      key = win ? `${lead}, and then ${win.san} wins their ${nm(win.captured)}.` : lead + '.' + (ENDS[p.theme] || '');
+      // a forced trade: they take what I moved and I take back
+      let trade = null;
+      if (ms.length >= 4) {
+        const t = new Chess(start); const m1 = t.move({ from: ms[1].slice(0, 2), to: ms[1].slice(2, 4), promotion: ms[1][4] });
+        const m2 = t.move({ from: ms[2].slice(0, 2), to: ms[2].slice(2, 4), promotion: ms[2][4] });
+        const m3 = t.move({ from: ms[3].slice(0, 2), to: ms[3].slice(2, 4), promotion: ms[3][4] });
+        if (m2.captured && m2.to === m1.to && m3.captured === m2.piece && m3.to === m1.to && VAL[m2.captured] === VAL[m2.piece]) trade = m2.captured;
+      }
+      key = trade ? `${lead}. It forces a trade of ${nm(trade)}s, and the ending that results is the one that wins.` : win && net >= 1 ? `${lead}, and then ${win.san} wins their ${nm(win.captured)}.` : lead + '.' + (ENDS[p.theme] || '');
     }
     let tail = '';
     if (gl.isCheckmate()) tail = ' The line ends in checkmate.';
     else if (net >= 2 && ms.length > 2) tail = ` By the end of the line you are ${net} pawns of material ahead.`;
-    out.why = key + tail;
+    out.why = key + tail + tablebaseText(p.tb);
   } catch { out.why = ''; }
   return out;
 }

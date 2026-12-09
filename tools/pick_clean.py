@@ -5,11 +5,12 @@ found (kinds.json: id -> kind). A fork puzzle is only kept if the code finds a f
 so the explanation shown after solving is always specific. Run from the repo root:
     py -3 tools/pick_clean.py
 """
-import json, subprocess
+import json, os, subprocess, sys
 
 data = json.load(open('data/puzzles.json', encoding='utf-8'))
 cands = json.load(open('cand.json'))
 kinds = json.load(open('kinds.json'))
+TB = json.load(open(sys.argv[1])) if len(sys.argv) > 1 else {}  # tools/tb_annotate.py output: endgame tablebase checks
 ALL = None
 ACCEPT = {
     'hangingPiece': {'free'}, 'defensiveMove': {'threat'}, 'fork': {'fork'}, 'pin': {'pin'}, 'skewer': {'skewer'},
@@ -17,10 +18,10 @@ ACCEPT = {
     'smotheredMate': {'finalmate'}, 'promotion': {'promo', 'promoline'}, 'mateIn1': {'finalmate'}, 'mateIn2': {'mate2'},
     'mateIn3': {'mate2'},
     # endings: only where the explanation can say something specific (not a bare "quiet move" or a plain queen trade)
-    'queenEndgame': {'fork', 'skewer', 'pin', 'promo', 'promoline', 'free', 'disc'},
-    'rookEndgame': {'fork', 'skewer', 'pin', 'promo', 'promoline', 'free', 'disc', 'threat'},
-    'pawnEndgame': {'promoline', 'threat'},
+    # (the three endings are checked against the endgame tablebase instead: see below)
+    'queenEndgame': ALL, 'rookEndgame': ALL, 'pawnEndgame': ALL,
 }
+TB_THEMES = {'queenEndgame', 'rookEndgame', 'pawnEndgame'}
 BANDS = [(0, 1000), (1000, 1250), (1250, 1500), (1500, 1800), (1800, 2100), (2100, 3000)]
 KEEP = 14
 
@@ -31,11 +32,16 @@ chosen, counts = {}, {}
 for t, ok in ACCEPT.items():
     for b in BANDS:
         taken = 0
-        for c in cands:
+        pool = [c for c in cands if c['theme'] == t]
+        if t in TB_THEMES:  # clearest first: the fewer moves keep the result, the clearer the lesson
+            pool.sort(key=lambda c: (TB.get(c['id']) or {}).get('good', 99))
+        for c in pool:
             if c['theme'] != t or not (b[0] <= c['rating'] < b[1]):
                 continue
             if ok is not None and kinds.get(c['id']) not in ok:
                 continue
+            if t in TB_THEMES and not (TB.get(c['id']) or {}).get('ok'):
+                continue  # only endings whose solution the tablebase confirms
             chosen[c['id']] = c
             taken += 1
             if taken >= KEEP:
@@ -48,6 +54,8 @@ for pid, c in chosen.items():
         by[pid]['n'] = c['n']
     else:
         by[pid] = {'id': pid, 'fen': c['fen'], 'moves': c['moves'], 'rating': c['rating'], 'theme': c['theme'], 'c': 1, 'n': c['n']}
+    if c['theme'] in TB_THEMES and pid in TB:
+        by[pid]['tb'] = TB[pid]
 data['puzzles'] = [p for p in by.values() if p['id'] in orig or p.get('c')]
 for p in data['puzzles']:
     p.setdefault('n', sum(1 for ch in p['fen'].split()[0] if ch.isalpha()))
